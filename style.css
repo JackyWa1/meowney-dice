@@ -1773,7 +1773,7 @@ html, body {
   background: radial-gradient(ellipse at 50% 0%, #1d2b3f 0%, #0e1522 55%, #080b12 100%);
   color: #f8f0dc;
   font-family: var(--font-body);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   overscroll-behavior-y: contain;
@@ -1790,6 +1790,11 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   margin: 0 auto;
   padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(12px + env(safe-area-inset-bottom, 0px));
   gap: 8px;
+  overflow-x: clip;
+}
+.view-panel, .tavern-panel, .enc-panel, .room-scene {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 /* Sprite & UI image helpers */
@@ -2287,7 +2292,7 @@ body.in-battle.is-boss-fight .battle-arena::after {
 }
 .arena-turn-badge img { width: 15px; height: 15px; object-fit: contain; }
 
-/* Enemy Name, HP Bar & Statuses */
+/* Enemy Name, HP Bar & Statuses (with ui-enemy-nameplate.png) */
 .arena-enemy-hud {
   position: relative;
   z-index: 18;
@@ -2295,18 +2300,61 @@ body.in-battle.is-boss-fight .battle-arena::after {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 0 10px;
+  padding: 0 8px;
 }
-.arena-enemy-title-row {
-  display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+.enemy-nameplate-box {
+  position: relative;
+  width: min(86%, 306px);
+  aspect-ratio: 425 / 107;
+  background: url('assets/ui-enemy-nameplate.png') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7));
+  flex-shrink: 0;
 }
-.arena-enemy-title-row .combatant-name {
-  font-size: 0.86rem; font-weight: 900; color: #fff8e6;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.7);
+.enemy-nameplate-box .combatant-name {
+  position: absolute;
+  top: 14%;
+  left: 26%;
+  width: 48%;
+  height: 28%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.74rem, 2.8vw, 0.88rem);
+  font-weight: 900;
+  color: #fff8e6;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.arena-enemy-title-row .combatant-role {
-  font-size: 0.66rem; color: #ffe184;
-  background: rgba(14, 23, 36, 0.78);
+.enemy-nameplate-box .enemy-hp-wrap {
+  position: absolute;
+  top: 52%;
+  left: 11.5%;
+  width: 77%;
+  height: 22%;
+  background: rgba(18, 10, 6, 0.9);
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+.enemy-nameplate-box .enemy-hp-wrap .hp-text {
+  font-size: 0.64rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+.arena-enemy-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.arena-enemy-meta-row .combatant-role {
+  font-size: 0.64rem; color: #ffe184;
+  background: rgba(14, 23, 36, 0.82);
   border: 1px solid rgba(215, 163, 72, 0.45);
   border-radius: 999px; padding: 0 6px;
 }
@@ -2315,21 +2363,7 @@ body.in-battle.is-boss-fight .battle-arena::after {
   background: rgba(14, 23, 36, 0.85) !important;
   border: 1px solid rgba(215, 163, 72, 0.65);
   color: #ffe9a8 !important;
-  border-radius: 999px; padding: 1px 7px; font-size: 0.66rem; font-weight: 800;
-}
-.enemy-hp-wrap {
-  width: min(62%, 230px);
-  height: 15px;
-  background: #23140d;
-  border: 1.5px solid #d7a348;
-  border-radius: 999px;
-  overflow: hidden;
-  position: relative;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-}
-.enemy-hp-wrap .hp-text {
-  font-size: 0.68rem; font-weight: 900; color: #fff;
-  text-shadow: 0 1px 2px #000;
+  border-radius: 999px; padding: 1px 7px; font-size: 0.64rem; font-weight: 800;
 }
 .arena-enemy-statuses {
   justify-content: center; min-height: 0; gap: 4px;
@@ -2453,11 +2487,17 @@ body.in-battle.phase-enemy .arena-enemy-turn-panel {
   right: 8px;
   bottom: 6px;
   z-index: 28;
-  background: rgba(14, 23, 36, 0.92);
+  background: rgba(10, 16, 28, 0.97);
+  backdrop-filter: blur(8px);
   border: 2px solid #d7a348;
   border-radius: 12px;
   padding: 6px 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+}
+body.in-battle.phase-enemy .battle-banner,
+body.in-battle.phase-enemy .arena-enemy-meta-row {
+  opacity: 0;
+  pointer-events: none;
 }
 body.in-battle.phase-enemy .arena-hero-stage {
   opacity: 0.35;
@@ -2508,6 +2548,7 @@ body.in-battle.phase-enemy .arena-hero-stage {
 .float-num {
   position: absolute;
   left: 50%;
+  top: calc(26% - var(--float-lane, 0) * 20px);
   font-family: var(--font-display);
   font-weight: 900;
   font-size: clamp(1rem, 2.5dvh, 1.45rem);
@@ -2958,6 +2999,9 @@ body.in-battle #handGrid {
 .skill-btn.targeting {
   box-shadow: 0 0 0 2.5px #38bdf8, 0 0 14px #38bdf8;
 }
+.skill-btn > * {
+  pointer-events: none;
+}
 .skill-btn-icon {
   width: 100%; height: 100%; object-fit: cover; display: block;
 }
@@ -3048,9 +3092,8 @@ body.in-battle #handGrid {
 .shop-plaque-header {
   position: absolute;
   top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(215px, 60%);
+  right: 8px;
+  width: min(176px, 48%);
   margin: 0;
   display: flex; align-items: center; justify-content: center;
   z-index: 3;
@@ -3058,21 +3101,22 @@ body.in-battle #handGrid {
 .shop-wood-plaque-img { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.75)); }
 .shop-plaque-title {
   position: absolute;
-  font-size: 0.86rem;
+  font-size: 0.76rem;
   font-weight: 900;
   color: #fff3d1;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
 }
 .shop-speech-bubble {
   position: absolute;
   right: 8px;
   bottom: 8px;
   z-index: 4;
-  max-width: 56%;
+  max-width: 50%;
   background: linear-gradient(180deg, #fffaf0, #f3e0b8);
   border: 2px solid #8a6432;
   border-radius: 12px;
-  padding: 6px 10px;
+  padding: 5px 8px;
   color: #2b1a0c;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
   display: flex; flex-direction: column; gap: 2px;
@@ -3166,6 +3210,25 @@ body.in-battle #handGrid {
     width: clamp(34px, 5.2dvh, 42px);
     height: clamp(34px, 5.2dvh, 42px);
   }
+}
+
+@media (max-width: 559px) {
+  .top-bar { padding: 5px 8px; gap: 4px; }
+  .brand { gap: 4px; }
+  .brand-title { font-size: 0.84rem; }
+  .hud-pill { padding: 2px 6px; font-size: 0.66rem; }
+  .pill-save { display: none; }
+  #hudPotions .potion-slot-btn { width: 20px; height: 20px; font-size: 0.72rem; }
+  #hudPotions .potion-slot-btn.empty { border-color: rgba(215, 163, 72, 0.45); background: rgba(14, 20, 42, 0.6); opacity: 0.72; color: #cbd5e1; }
+  .top-actions { gap: 3px; }
+  .top-actions .btn-chip { min-height: 26px; padding: 2px 6px; font-size: 0.65rem; }
+  .top-actions .btn-icon-chip { min-width: 26px; min-height: 26px; padding: 2px 4px; }
+  .top-actions .ui-icon-img { width: 14px; height: 14px; }
+  .relics-bar { padding: 4px 8px; min-height: 30px; gap: 5px; font-size: 0.72rem; }
+  .floor-track { gap: 3px; }
+  .track-step { width: 23px; height: 23px; font-size: 0.66rem; }
+  .track-link { flex: 1 1 3px; min-width: 3px; }
+  .track-legend { flex-basis: 100%; text-align: right; margin-top: 2px; }
 }
 
 @media (max-width: 480px) {

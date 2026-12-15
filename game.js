@@ -347,7 +347,7 @@
   }
 
   function getCampSvg() {
-    return meowneyImg('assets/door-event.png', '聖火營地');
+    return meowneyImg('assets/door-camp.png', '聖火營地');
   }
 
   function getEnemySvg(spriteId) {
@@ -1294,6 +1294,11 @@
       plinko.syncLoop();
     } else {
       plinko.stopLoop();
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+      });
     }
   }
 
@@ -1764,7 +1769,13 @@
         if (availNodes.length === 1 || state.navMode === 'direct') {
           walkHeroToDoorAndEnter(btn, node, slotCls);
         } else {
-          document.getElementById('plinkoStatus').textContent = '🧶 彈珠先決定路線！發射毛線球，或撳「🚪 返直接選路」自己揀。';
+          const msg = '🧶 目前為「彈珠選路」模式：請點下方「發射」讓彈珠決定路線，或點右上「🚪 返直接選路」手動進門。';
+          const pStatus = document.getElementById('plinkoStatus');
+          if (pStatus) pStatus.textContent = msg;
+          const previewEl = document.getElementById('mapNodePreview');
+          if (previewEl) previewEl.textContent = msg;
+          const launchBtn = document.getElementById('btnLaunchPlinko');
+          if (launchBtn) launchBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
           syncMapNavHint(availNodes.length);
           sfx.playNope();
         }
@@ -2869,6 +2880,16 @@
     } else if (state.enemy.passiveId === 'hard_shell') {
       state.enemy.block += 10;
     }
+
+    ['enemyHpFill', 'enemyHpTrail'].forEach(id => {
+      const bar = document.getElementById(id);
+      if (bar) {
+        bar.style.transition = 'none';
+        bar.style.width = '100%';
+        void bar.offsetWidth;
+        bar.style.transition = '';
+      }
+    });
 
     switchView('battle');
     beginPlayerTurn(true);
@@ -4911,8 +4932,8 @@
     const pickLabel = n > 1 ? `${n} 選 1` : '秘寶入手';
     if (titleEl) {
       titleEl.textContent = isBloodAltar
-        ? `🩸 猩紅祭壇秘寶 — 傳說貓咪寶物${pickLabel}`
-        : (isBossModal ? `💀 守關 Boss 秘寶 — 雙刃傳說貓咪寶物${pickLabel}` : `🏺 精英秘寶 — 貓咪寶物${pickLabel}`);
+        ? `🩸 猩紅祭壇秘寶 — 傳說貓咪寶物 ${pickLabel}`
+        : (isBossModal ? `💀 守關 Boss 秘寶 — 雙刃傳說貓咪寶物 ${pickLabel}` : `🏺 精英秘寶 — 貓咪寶物 ${pickLabel}`);
     }
     if (subEl) {
       subEl.textContent = isBloodAltar
@@ -6166,7 +6187,6 @@
     }
 
     const st = [];
-    if (state.player.block > 0) st.push(`<span class="status-badge status-block">護盾 ${state.player.block}</span>`);
     if (state.player.thorns > 0) st.push(`<span class="status-badge status-double">荊棘 ${state.player.thorns}</span>`);
     if (state.player.poison > 0) st.push(`<span class="status-badge status-poison">中毒 ${state.player.poison}</span>`);
     if (state.player.weak > 0) st.push(`<span class="status-badge status-weak">虛弱 ${state.player.weak}回合</span>`);

@@ -64,8 +64,40 @@
 ## 5. 本機開啟 Antigravity 時可直接貼上的交接 Prompt
 
 ```text
-我已把 Google Drive 備份裡的《喵喵勇者骰》Meowney Dice 專案資料夾解壓到本機並用 Antigravity 打開。
-請先完整閱讀工作區根目錄的 HANDOVER-MEOWNEY-DICE-V3.md，了解目前 V3 PWA 架構、已完成的 UI/VFX 改版、資產清單與開發紅線（不可亂改 data.js 數值或戰鬥運算邏輯）。
+我已從 GitHub（JackyWa1/meowney-dice main 分支）或 Google Drive 最新備份開啟《喵喵勇者骰》Meowney Dice 專案。
+請先完整閱讀工作區根目錄的 HANDOVER-MEOWNEY-DICE-V3.md（含第 6 節跨電腦最新更新備忘），確認目前 PWA（sw.js 已到 v5）架構、UI/VFX 修正現況與開發紅線（不可亂改 data.js 數值或核心戰鬥運算邏輯）。
 
-讀完後先用簡短繁體中文跟我確認已掌握專案現況，並等我下一步指示（例如修改特定頁面、跑本機測試 http.server，或直接 git push 更新 GitHub Pages）。
+讀完後先用簡短繁體中文跟我確認已掌握目前進度，並等我下一步指示。
 ```
+
+---
+
+## 6. 跨電腦接手最新進度備忘（V5 更新紀錄 — 2026-12-15）
+
+> **給下一台電腦／新對話的快速接軌摘要**：本機倉庫已綁定 `origin = https://github.com/JackyWa1/meowney-dice.git`（`main` 分支），可直接用 `git pull` / `git push` 同步。
+
+### 本輪已完成並通過 `390×844` 實機試玩驗證之修正
+1. **版面與視窗修正（`style.css`、`index.html`）**
+   - 修正進門／戰鬥切換時手機視窗被撐寬留黑邊的問題（`overflow-x: clip` 鎖定版面）。
+   - 商店看板（`紙箱怪奧術商店`）移至右上角並縮小尺寸，不再遮住左側紙箱哥布林店主立繪。
+   - 手機版頂部列（`#topBar`）與 7 步進度條（`.floor-track`）收緊間距，`🔄` 重開鈕與 `🌈` 大門圖示皆維持單行對齊。
+   - 補齊 `<link rel="icon">` 與 `<link rel="shortcut icon">` 指向 `assets/icon-192.png`。
+2. **戰鬥 HUD、名牌與特效修正（`index.html`、`style.css`、`game.js`）**
+   - 套用預留資產 `assets/ui-enemy-nameplate.png` 至 `.enemy-nameplate-box`，敵方名稱與血條精準嵌入雙槽位。
+   - 修正進戰瞬間（含 Boss 戰）敵方血條從上一戰 `0%` 動畫重拉成黑底空條的視覺誤差，改為進戰時立即重置為 `100%`。
+   - 加深敵方回合面板（`#enemyTurnPanel`）不透明度並於敵方回合隱藏底層 `.battle-banner`／`.arena-enemy-meta-row`，消除文字殘影透出。
+   - 修正 `.float-num` 垂直分道（`top: calc(26% - var(--float-lane, 0) * 20px)`），避免多則飄字重疊。
+   - 精簡玩家底部狀態列重複顯示的 `護盾` 膠囊（僅保留能量條上的護盾顯示）；主動技按鈕子元素加上 `pointer-events: none` 確保點擊命中。
+3. **體驗與流程修正（`game.js`、`sw.js`）**
+   - 營地頭像 `getCampSvg()` 改為使用專屬資產 `assets/door-camp.png`。
+   - 從長頁面（如圖鑑 `viewCodex`）返回時，於 `requestAnimationFrame` 補做捲動歸零，避免保留捲動位置。
+   - 彈珠選路（Plinko）模式下誤點門時，於預覽區顯示明確提示並捲動至 `#btnLaunchPlinko`。
+   - 秘寶 3 選 1 標題補空白（`貓咪寶物 3 選 1`）；`sw.js` 快取升版至 `CACHE_NAME = 'meowney-dice-pwa-v5'`。
+   - **嚴格遵守紅線**：`data.js` 數值與核心戰鬥運算完全未更動。
+
+### 下一台電腦接手建議起手式
+- **若另一台電腦已有舊資料夾**：直接在專案根目錄執行 `git pull origin main` 即可取得最新 V5 程式。
+- **若在新電腦從零開始**：執行 `git clone https://github.com/JackyWa1/meowney-dice.git`（或從 Google Drive 下載解壓 `meowney-dice-local-antigravity-repo.zip`），再用 Antigravity 打開資料夾即可。
+- **實機建議繼續測試／優化項目**：
+  1. 完整打通第 2、3 層到最終通關結算與隨機事件（賭場／血祭壇／融卡）。
+  2. 可選微調：敵方回合面板中正在出牌的放大卡片略微壓到下一列卡片上緣，可視需要微調 `.enemy-hand-grid` 間距。

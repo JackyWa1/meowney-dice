@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="喵喵勇者骰">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="shortcut icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
@@ -185,17 +186,19 @@
 
       <!-- Enemy Name, HP Bar, Weakness & Statuses -->
       <div class="arena-enemy-hud">
-        <div class="arena-enemy-title-row">
+        <div class="enemy-nameplate-box">
           <span class="combatant-name" id="enemyName">軟泥史萊姆</span>
+          <div class="hp-bar-wrap enemy-hp-wrap">
+            <div class="hp-bar-trail" id="enemyHpTrail" style="width: 100%"></div>
+            <div class="hp-bar-fill enemy" id="enemyHpFill" style="width: 100%"></div>
+            <div class="hp-text" id="enemyHpText">38 / 38</div>
+          </div>
+        </div>
+        <div class="arena-enemy-meta-row">
           <span class="combatant-role" id="enemyTier">第 1 層 · 1 步</span>
           <span class="weakness-pill" id="enemyWeakness">弱點 ×1.5</span>
+          <div class="status-row arena-enemy-statuses" id="enemyStatuses"></div>
         </div>
-        <div class="hp-bar-wrap enemy-hp-wrap">
-          <div class="hp-bar-trail" id="enemyHpTrail" style="width: 100%"></div>
-          <div class="hp-bar-fill enemy" id="enemyHpFill" style="width: 100%"></div>
-          <div class="hp-text" id="enemyHpText">38 / 38</div>
-        </div>
-        <div class="status-row arena-enemy-statuses" id="enemyStatuses"></div>
       </div>
 
       <!-- 2.5D Diagonal Combat Stage: Enemy Upper-Right vs Hero Back Lower-Left -->
