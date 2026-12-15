@@ -1531,43 +1531,17 @@
   function showMapNodePreview(node) {
     const box = document.getElementById('mapNodePreview');
     if (!box || !node) return;
-    const availIds = new Set(getAvailableNextNodes().map(n => n.id));
-    const statusTag = node.id === state.currentNodeId
-      ? '<span class="seen-badge">📍 目前位置</span>'
-      : (availIds.has(node.id)
-        ? '<span class="seen-badge" style="border-color:#00F0FF;color:#00F0FF;">✦ 下一站可前往</span>'
-        : (node.visited ? '<span class="seen-badge unseen">✓ 已通過</span>' : '<span class="seen-badge unseen">🔮 前方節點</span>'));
-
-    if (node.monster) {
-      const m = node.monster;
-      const weak = ELEMENTS[m.weakness];
-      box.innerHTML = `
-        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <div class="avatar-box" style="width:46px;height:46px;">${getEnemySvg(m.sprite)}</div>
-          <div style="min-width:0;">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:900;color:#FFF;">
-              ${getElementSvg(m.element, 'inline-rune')}
-              <span>${m.name}</span>
-              <span class="combatant-role">HP ${m.maxHp}</span>
-              <span class="weakness-pill">${getElementSvg(m.weakness, 'inline-rune')} 弱點 ${weak.name}×1.5</span>
-            </div>
-            <div style="font-size:0.75rem;color:#E9D5FF;margin-top:3px;">★ 被動【${m.passiveName}】：${m.passiveDesc}</div>
-          </div>
-        </div>
-        ${statusTag}`;
-      return;
-    }
-
-    const metaInfo = NODE_TYPE_META[node.type] || { icon: '✦' };
-    box.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="font-size:1.5rem;">${metaInfo.icon}</span>
-        <div>
-          <div style="font-weight:900;color:#FFF;">${node.title}</div>
-          <div style="font-size:0.76rem;color:#CBD5F5;">${node.sub}</div>
-        </div>
-      </div>
-      ${statusTag}`;
+    const mysteryText = {
+      monster: { icon: '🔴', label: '紅角怪物門', desc: '門後潛伏著未知的地牢魔物，準備好你的骰組！' },
+      elite:   { icon: '😈', label: '尖刺精英門', desc: '強大精英守衛鎮守於此，勝利必得高階獎勵！' },
+      boss:    { icon: '💀', label: '龍翼首領大門', desc: '本大層的最終守關 Boss 就在門後，全力應戰！' },
+      event:   { icon: '🔮', label: '紫晶奇遇門', desc: '充滿未知變數的奧術奇遇或祭壇正等著你！' },
+      shop:    { icon: '🟡', label: '金木商店門', desc: '可購買卡牌、升級強化、鑲嵌符文或補給藥水。' },
+      chest:   { icon: '💎', label: '藍金寶箱門', desc: '開啟未知寶藏箱，有機會獲得貓咪寶物與金幣！' },
+      camp:    { icon: '🌿', label: '暖木營地門', desc: '生火休整恢復生命，或淨化詛咒與升級卡牌。' }
+    };
+    const info = mysteryText[node.type] || { icon: '✦', label: '神秘之門', desc: '點擊大門讓貓貓勇者行過去探索！' };
+    box.innerHTML = `<span style="color:#fdecc8;font-size:0.78rem;font-weight:700;">${info.icon} <strong>${info.label}</strong> — ${info.desc}</span>`;
   }
 
   function drawStarMapEdges() {
@@ -1718,50 +1692,79 @@
       gateSign.style.display = '';
     } else if (gateSign) gateSign.style.display = 'none';
     const heroEl = document.getElementById('roomHero');
-    if (heroEl) heroEl.innerHTML = getHeroSvg(state.classId);
+    let doorWalkBusy = false;
+    if (heroEl) {
+      heroEl.innerHTML = getHeroSvg(state.classId, true);
+      heroEl.classList.remove('walking', 'face-left', 'face-right');
+      heroEl.style.left = '50%';
+      heroEl.style.top = '66%';
+      heroEl.style.transform = 'translate(-50%, -50%) scale(1)';
+    }
     const doorsEl = document.getElementById('roomDoors');
     doorsEl.innerHTML = '';
     doorsEl.className = 'room-doors doors-' + Math.max(1, availNodes.length);
 
     const doorFace = {
-      monster: { icon: '⚔️', label: '怪房' },
-      elite:   { icon: '◆', label: '精英房' },
-      shop:    { icon: '🛒', label: '商店' },
-      camp:    { icon: '🔥', label: '營地' },
-      chest:   { icon: '🎁', label: '寶箱房' },
-      event:   { icon: '🔮', label: '奇遇房' },
-      boss:    { icon: '💀', label: 'Boss 大門' }
+      monster: { label: '紅角怪物門' },
+      elite:   { label: '尖刺精英門' },
+      shop:    { label: '金木商店門' },
+      camp:    { label: '暖木營地門' },
+      chest:   { label: '藍金寶箱門' },
+      event:   { label: '紫晶奇遇門' },
+      boss:    { label: '龍翼 Boss 大門' }
+    };
+    const slotClasses = availNodes.length === 1
+      ? ['door-pos-top']
+      : (availNodes.length === 2
+        ? ['door-pos-left', 'door-pos-right']
+        : ['door-pos-left', 'door-pos-top', 'door-pos-right']);
+    const walkCoords = {
+      'door-pos-left':  { left: '24%', top: '48%', flip: 'face-left',  scale: 0.84 },
+      'door-pos-top':   { left: '50%', top: '39%', flip: '',           scale: 0.78 },
+      'door-pos-right': { left: '76%', top: '48%', flip: 'face-right', scale: 0.84 }
     };
 
-    availNodes.forEach(node => {
-      const face = doorFace[node.type] || { icon: '✦', label: node.title };
+    function walkHeroToDoorAndEnter(doorBtn, node, slotCls) {
+      if (doorWalkBusy || state.phase !== 'doors') return;
+      doorWalkBusy = true;
+      sfx.playLock(true);
+      if (doorBtn) doorBtn.classList.add('door-opening');
+      const target = walkCoords[slotCls] || walkCoords['door-pos-top'];
+      if (heroEl) {
+        heroEl.classList.add('walking');
+        if (target.flip) heroEl.classList.add(target.flip);
+        heroEl.style.left = target.left;
+        heroEl.style.top = target.top;
+        heroEl.style.transform = `translate(-50%, -50%) scale(${target.scale})`;
+      }
+      setTimeout(() => {
+        doorWalkBusy = false;
+        enterMapNode(node);
+      }, 420);
+    }
+
+    availNodes.forEach((node, idx) => {
+      const face = doorFace[node.type] || { label: '神秘之門' };
+      const slotCls = slotClasses[idx % slotClasses.length];
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.nodeId = node.id;
-      btn.className = `room-door door-type-${node.type}` + (node.type === 'boss' ? ' door-boss' : '');
+      btn.dataset.slotPos = slotCls;
+      btn.className = `room-door ${slotCls} door-type-${node.type}` + (node.type === 'boss' ? ' door-boss' : '');
+      btn.title = face.label;
       btn.setAttribute('aria-label',
-        `${face.label}：${node.title}（${node.sub}）${state.navMode === 'direct' || availNodes.length === 1 ? '，撳入去' : '，彈珠選路中，只可預覽'}`);
-      const doorAssetMap = { monster: 'monster', elite: 'elite', shop: 'shop', chest: 'chest', event: 'event', camp: 'event', boss: 'boss' };
+        `${face.label}${state.navMode === 'direct' || availNodes.length === 1 ? '，點擊行過去開門' : '，彈珠選路中，只可預覽'}`);
+      const doorAssetMap = { monster: 'monster', elite: 'elite', shop: 'shop', chest: 'chest', event: 'event', camp: 'camp', boss: 'boss' };
       const doorAsset = doorAssetMap[node.type] || 'monster';
-      const elIcon = node.monster ? getElementSvg(node.monster.element, 'inline-rune') : '';
-      const monArt = node.monster ? getEnemySvg(node.monster.sprite) : '';
-      btn.innerHTML = `
-        <span class="door-sign">${face.label}</span>
-        <span class="door-arch-wrap">
-          <img class="door-arch-img" src="assets/door-${doorAsset}.png" alt="${face.label}">
-          ${monArt ? `<span class="door-mon">${monArt}</span>` : ''}
-        </span>
-        <span class="door-name">${elIcon}${node.title}</span>
-        <span class="door-sub">${node.sub}</span>
-      `;
+      btn.innerHTML = `<img class="door-arch-img" src="assets/door-${doorAsset}.png" alt="${face.label}" draggable="false">`;
       btn.addEventListener('mouseenter', () => showMapNodePreview(node));
       btn.addEventListener('focus', () => showMapNodePreview(node));
       btn.addEventListener('click', () => {
         showMapNodePreview(node);
         if (availNodes.length === 1 || state.navMode === 'direct') {
-          enterMapNode(node);
+          walkHeroToDoorAndEnter(btn, node, slotCls);
         } else {
-          document.getElementById('plinkoStatus').textContent = '🧶 呢個係門嘅預覽——彈珠先決定路線。發射毛線球，或者撳「🚪 返直接選路」自己揀。';
+          document.getElementById('plinkoStatus').textContent = '🧶 彈珠先決定路線！發射毛線球，或撳「🚪 返直接選路」自己揀。';
           syncMapNavHint(availNodes.length);
           sfx.playNope();
         }
@@ -2091,8 +2094,8 @@
       routeSelected = false;
       elapsed = 0;
       pegCombo = 0;
-      const initVx = bDef.id === 'heavy' ? (Math.random() - 0.5) * 6 : (Math.random() - 0.5) * 32;
-      balls = [makeBall(aimX, CEIL_Y, initVx, bDef.id === 'heavy' ? 65 : 35, false)];
+      const initVx = bDef.id === 'heavy' ? (Math.random() - 0.5) * 8 : (Math.random() - 0.5) * 40;
+      balls = [makeBall(aimX, CEIL_Y, initVx, bDef.id === 'heavy' ? 190 : 135, false)];
       sfx.playLock(true);
       updateOverlayAndControls();
     }
@@ -2210,7 +2213,7 @@
           settlingIdx = -1;
           enterMapNode(chosenNode);
         }
-      }, 580);
+      }, 300);
     }
 
     function stepPhysics(dt) {
@@ -2218,7 +2221,7 @@
       elapsed += dt;
       magnetPulse += dt * 4.5;
       const bDef = getActiveBallDef();
-      const g = 820 * (bDef.gravityScale || 1.0);
+      const g = 1750 * (bDef.gravityScale || 1.0);
       const bounceScale = bDef.bounceScale || 1.0;
       const heavyMode = bDef.id === 'heavy';
       const magnetR = bDef.magnetRadius || 0;
@@ -2297,18 +2300,18 @@
 
         // Anti-stuck watchdog per ball
         const speed = Math.hypot(b.vx, b.vy);
-        if (speed < 52 && b.y < SLOT_TOP) {
+        if (speed < 75 && b.y < SLOT_TOP) {
           b.lowSpeedTime += dt;
-          if (b.lowSpeedTime > 0.32) {
-            b.vx += (Math.random() < 0.5 ? -1 : 1) * 145;
-            b.vy -= 90;
+          if (b.lowSpeedTime > 0.18) {
+            b.vx += (Math.random() < 0.5 ? -1 : 1) * 180;
+            b.vy = Math.max(b.vy, 110);
             b.lowSpeedTime = 0;
           }
         } else {
           b.lowSpeedTime = 0;
         }
-        if (elapsed > 10 && b.y < SLOT_TOP) {
-          b.vy = 260;
+        if (elapsed > 4.2 && b.y < SLOT_TOP) {
+          b.vy = 420;
         }
 
         // Bottom exit slot landing: ONLY first ball sets routeSelected & opens node!
@@ -5719,7 +5722,7 @@
       buyBtn.type = 'button'; buyBtn.className = 'btn-gold';
       buyBtn.disabled = item.sold || state.gold < price;
       const canAutoEquip = state.deck.length < 6;
-      buyBtn.textContent = item.sold ? '✓ 已售出' : (canAutoEquip ? `💰 ${price} 買入裝備` : `💰 ${price} 買並替換`);
+      buyBtn.textContent = item.sold ? '✓ 已售出' : (canAutoEquip ? `💰 ${price} 買入` : `💰 ${price} 替換`);
       buyBtn.addEventListener('click', () => {
         if (item.sold || state.gold < price) return;
         if (state.deck.length < 6) {
@@ -6209,16 +6212,19 @@
       sRow.appendChild(btn);
     });
 
-    // Bottom 10-slot Miniature Brass-Framed Relic Strip
+    // Bottom Miniature Brass-Framed Relic Strip (only owned relics to keep HUD sleek)
     const stripEl = document.getElementById('battleRelicStrip');
     if (stripEl) {
       stripEl.innerHTML = '';
-      for (let i = 0; i < 10; i++) {
-        const rid = state.relics[i];
-        const slotBtn = document.createElement('button');
-        slotBtn.type = 'button';
-        if (rid && RELIC_DB[rid]) {
+      if (!state.relics.length) {
+        stripEl.style.display = 'none';
+      } else {
+        stripEl.style.display = 'flex';
+        state.relics.slice(0, 10).forEach(rid => {
           const r = RELIC_DB[rid];
+          if (!r) return;
+          const slotBtn = document.createElement('button');
+          slotBtn.type = 'button';
           slotBtn.className = 'battle-relic-slot';
           slotBtn.dataset.relicId = rid;
           slotBtn.title = `【${r.rarityLabel}】${r.name}：${stripTagsText(r.desc)}`;
@@ -6226,11 +6232,8 @@
           slotBtn.addEventListener('click', () => {
             openInfoModal(`${r.name}（${r.rarityLabel}貓咪寶物）`, `<div style="display:flex;align-items:center;gap:14px;"><span class="artifact-icon-ring lg">${getArtifactSvg(rid)}</span><p class="modal-sub" style="margin:0;">${safeDescHtml(r.desc)}</p></div>`);
           });
-        } else {
-          slotBtn.className = 'battle-relic-slot empty';
-          slotBtn.disabled = true;
-        }
-        stripEl.appendChild(slotBtn);
+          stripEl.appendChild(slotBtn);
+        });
       }
     }
   }
@@ -6249,9 +6252,9 @@
 
     const passiveBtn = document.getElementById('enemyPassiveBadge');
     const passiveText = document.getElementById('enemyPassiveText');
-    if (passiveText) passiveText.textContent = `被動：${e.passiveName}（${e.passiveDesc}）`;
+    if (passiveText) passiveText.textContent = `被動：${e.passiveName}`;
     else passiveBtn.textContent = `被動：${e.passiveName}`;
-    passiveBtn.title = e.passiveDesc;
+    passiveBtn.title = `${e.passiveName}：${e.passiveDesc}`;
 
     const pct = Math.max(0, Math.min(100, (e.hp / e.maxHp) * 100));
     document.getElementById('enemyHpFill').style.width = `${pct}%`;
@@ -6272,8 +6275,11 @@
     }
     const frozenNextCount = e.dice.filter(d => d.frozenNext).length;
     if (frozenNextCount > 0) st.push(`<span class="status-badge status-frozen">冰凍 ${frozenNextCount}骰</span>`);
-    if (!st.length) st.push(`<span style="font-size:0.74rem;color:var(--text-muted)">敵方狀態穩定</span>`);
-    document.getElementById('enemyStatuses').innerHTML = st.join('');
+    const eStatusesEl = document.getElementById('enemyStatuses');
+    if (eStatusesEl) {
+      eStatusesEl.innerHTML = st.join('');
+      eStatusesEl.style.display = st.length ? 'flex' : 'none';
+    }
 
     const eTray = document.getElementById('enemyDiceTray');
     eTray.innerHTML = '';
@@ -7225,7 +7231,7 @@
 
   function preloadMeowneyAssets() {
     const files = [
-      'bg-act1.jpg','bg-act2.jpg','bg-act3.jpg','bg-tavern.jpg',
+      'bg-act1.jpg','bg-act2.jpg','bg-act3.jpg','bg-tavern.jpg','bg-shop-counter.jpg',
       'book-achievements.png','book-codex.png','book-shop.png',
       'card-art-blood_bite.jpg','card-art-curse_chains.jpg','card-art-dark.jpg','card-art-domain_circle.jpg',
       'card-art-double_strike.jpg','card-art-earth.jpg','card-art-fire.jpg','card-art-fire_ice_dual.jpg',
@@ -7234,10 +7240,12 @@
       'cat-alchemist.png','cat-bard.png','cat-dauntless.png','cat-forgemaster.png','cat-oracle.png','cat-potion_alchemist.png','cat-rogue.png',
       'cat-back-alchemist.png','cat-back-bard.png','cat-back-dauntless.png','cat-back-forgemaster.png','cat-back-oracle.png','cat-back-potion_alchemist.png','cat-back-rogue.png',
       'die-dark.png','die-earth.png','die-fire.png','die-frozen.png','die-ice.png','die-light.png','die-lock.png','die-wild.png','die-wind.png',
-      'door-boss.png','door-chest.png','door-elite.png','door-event.png','door-monster.png','door-shop.png',
+      'door-boss.png','door-camp.png','door-chest.png','door-elite.png','door-event.png','door-monster.png','door-shop.png',
       'gem-dark.png','gem-earth.png','gem-fire.png','gem-ice.png','gem-light.png','gem-neutral.png','gem-wind.png',
       'potion-explosive_potion.png','potion-frost_bomb_potion.png','potion-heal_potion_m.png','potion-wild_stardust_potion.png',
-      'ui-arena-circle.png','ui-coin.png','ui-deck-scroll.png','ui-gear.png','ui-green-ribbon.png','ui-poison.png','ui-reroll-btn.png','ui-scroll-panel.png','ui-shield.png','ui-turn-fist.png','ui-wood-plaque.png'
+      'ribbon-fire.png','ribbon-ice.png','ribbon-wind.png','ribbon-earth.png','ribbon-light.png','ribbon-dark.png','ribbon-curse.png',
+      'ui-arena-circle.png','ui-sanctuary-stage.png','ui-table-frame.png','ui-dice-trough.png','ui-potion-pouch.png','ui-enemy-nameplate.png','ui-passive-pill.png',
+      'ui-coin.png','ui-deck-scroll.png','ui-gear.png','ui-green-ribbon.png','ui-poison.png','ui-reroll-btn.png','ui-scroll-panel.png','ui-shield.png','ui-turn-fist.png','ui-wood-plaque.png'
     ];
     Object.values(MEOWNEY_MON_ART || {}).forEach(f => files.push(f));
     ALL_RELIC_IDS.forEach(id => files.push(`relic-${id}.png`));

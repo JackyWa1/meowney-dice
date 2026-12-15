@@ -118,18 +118,19 @@
       </div>
 
       <div class="floor-track" id="floorTrack"></div>
-      <div class="map-nav-hint" id="mapNavHint">點擊拱門即刻進入下一關；或切換「🧶 開彈珠選路」射出毛線球！</div>
+      <div class="map-nav-hint" id="mapNavHint">點擊左／中／右方的神秘大門，貓貓勇者便會行過去開門探索！</div>
 
       <div class="map-plinko-layout">
         <div class="room-column">
           <div class="room-scene" id="roomScene">
-            <img class="arena-circle-bg" src="assets/ui-arena-circle.png" alt="" aria-hidden="true">
-            <div class="room-doors" id="roomDoors"></div>
-            <div class="room-hero" id="roomHero" aria-hidden="true"></div>
-            <div class="room-floor" aria-hidden="true"></div>
+            <div class="sanctuary-stage-wrap" id="sanctuaryStageWrap">
+              <img class="sanctuary-stage-img" src="assets/ui-sanctuary-stage.png" alt="" aria-hidden="true">
+              <div class="room-doors" id="roomDoors"></div>
+              <div class="room-hero" id="roomHero" aria-hidden="true"></div>
+            </div>
           </div>
           <div class="map-node-preview" id="mapNodePreview">
-            <span style="color:#E2E8F0;font-size:0.8rem;">懸停或點擊發光拱門即可預覽／出發。</span>
+            <span style="color:#E2E8F0;font-size:0.78rem;">依門扉顏色與輪廓選擇路線：紅角怪物門 · 紫晶奇遇門 · 金木商店／寶箱門</span>
           </div>
         </div>
 
@@ -338,21 +339,22 @@
   <!-- VIEW 4: SHOP -->
   <section class="view-panel" id="viewShop">
     <div class="enc-panel shop-parchment-panel">
-      <div class="shop-plaque-header">
-        <img class="shop-wood-plaque-img" src="assets/ui-wood-plaque.png" alt="">
-        <span class="shop-plaque-title">紙箱怪奧術商店</span>
-      </div>
-      <div class="enc-head" style="justify-content:space-between; flex-wrap:wrap;">
-        <div style="display:flex; align-items:center; gap:14px;">
-          <div class="avatar-box" id="shopAvatar"></div>
-          <div>
-            <div class="enc-title">歡迎光臨 <span id="shopVipBadge" class="seen-badge" style="display:none;">🎫 會員 8 折中</span></div>
-            <div class="enc-sub">購買新卡、升級卡牌、符文鍛造、貓草藥水或隨機 2 件貓咪寶物！持有：<strong id="shopGoldText" style="color:#FFB800;">40</strong></div>
-          </div>
+      <div class="shop-counter-hero">
+        <img class="shop-counter-bg" src="assets/bg-shop-counter.jpg" alt="紙箱怪奧術商店">
+        <div class="shop-plaque-header">
+          <img class="shop-wood-plaque-img" src="assets/ui-wood-plaque.png" alt="">
+          <span class="shop-plaque-title">紙箱怪奧術商店</span>
         </div>
-        <button class="btn-chip" id="btnShopRefresh" type="button" style="display:none;">🔄 免費刷新商店 (1)</button>
+        <div class="shop-speech-bubble">
+          <div id="shopAvatar" style="display:none;"></div>
+          <div class="shop-bubble-title">歡迎光臨！<span id="shopVipBadge" class="seen-badge" style="display:none;">🎫 會員 8 折</span></div>
+          <div class="shop-bubble-gold">持有：<strong id="shopGoldText" style="color:#b45309;">40</strong></div>
+          <button class="btn-chip shop-refresh-inline" id="btnShopRefresh" type="button" style="display:none;">🔄 免費刷新 (1)</button>
+        </div>
       </div>
-      <div class="shop-cards-grid" id="shopCardsGrid"></div>
+      <div class="shop-cards-shelf">
+        <div class="shop-cards-grid" id="shopCardsGrid"></div>
+      </div>
       <div class="shop-services" id="shopServicesGrid">
         <div class="service-card">
           <div>
