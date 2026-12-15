@@ -1,0 +1,26 @@
+{
+  "name": "喵喵勇者骰 Meowney Dice",
+  "short_name": "喵喵勇者骰",
+  "description": "貓咪主題 Roguelike 骰子元素構牌地城冒險 — 7 大貓貓職業、106 張奧術卡牌、42 種魔物與毛線球彈珠探索！",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e1724",
+  "theme_color": "#0e1724",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
