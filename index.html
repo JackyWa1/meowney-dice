@@ -13,9 +13,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="shortcut icon" href="assets/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -32,24 +30,24 @@
       <span class="brand-title">喵喵勇者骰 · Meowney Dice</span>
       <span class="hud-pill pill-class" id="hudClass">鐵壁貓騎士</span>
       <span class="hud-pill pill-floor" id="hudFloor">第 1 / 3 層</span>
-      <span class="hud-pill pill-hp" id="hudHp">70 / 70</span>
-      <span class="hud-pill pill-gold" id="hudGold">40</span>
+      <span class="hud-pill pill-hp" id="hudHp"><img class="ui-icon-img status-icon-img" src="assets/icon-heal-bandage.png" alt=""> 70 / 70</span>
+      <span class="hud-pill pill-gold" id="hudGold"><img class="ui-icon-img coin-inline" src="assets/ui-coin.png" alt=""> 40</span>
       <div class="hud-potions" id="hudPotions" title="貓草藥水欄（點擊使用）"></div>
       <span class="hud-pill pill-save" id="hudSave">自動存檔</span>
     </div>
     <div class="top-actions">
-      <button class="btn-chip speed-toggle-btn" id="btnBattleSpeed" type="button" title="切換 1× / 2× 戰鬥速度">⚡ 1×</button>
+      <button class="btn-chip speed-toggle-btn" id="btnBattleSpeed" type="button" title="切換 1× / 2× 戰鬥速度"><img class="ui-icon-img" src="assets/ui-btn-speed.png" alt=""> 1×</button>
       <button class="btn-chip btn-icon-chip btn-settings-gear" id="btnSettings" type="button" title="設定與靜音開關" aria-label="遊戲設定">
         <img class="ui-icon-img" src="assets/ui-gear.png" alt="設定">
       </button>
-      <button class="btn-chip btn-talent-open" id="btnTalentsTop" type="button">✨ 天賦 (<span id="topShardCount">0</span>)</button>
+      <button class="btn-chip btn-talent-open" id="btnTalentsTop" type="button"><img class="ui-icon-img" src="assets/ui-btn-talent.png" alt="" data-ui-sys="1"> 天賦 (<span id="topShardCount">0</span>)</button>
       <button class="btn-chip" id="btnReserve" type="button">
         <img class="ui-icon-img" src="assets/ui-deck-scroll.png" alt=""> 卡包 (<span id="reserveCountTop">0</span>)
       </button>
-      <button class="btn-chip" id="btnCodex" type="button">圖鑑</button>
-      <button class="btn-chip" id="btnHelp" type="button">規則</button>
-      <button class="btn-chip btn-icon-chip" id="btnSound" type="button" title="切換音效／靜音">🔊</button>
-      <button class="btn-chip btn-icon-chip" id="btnRestart" type="button" title="返回酒館選角">🔄</button>
+      <button class="btn-chip" id="btnCodex" type="button"><img class="ui-icon-img" src="assets/ui-btn-codex.png" alt=""> 圖鑑</button>
+      <button class="btn-chip" id="btnHelp" type="button"><img class="ui-icon-img" src="assets/ui-btn-codex.png" alt=""> 規則</button>
+      <button class="btn-chip btn-icon-chip" id="btnSound" type="button" title="切換音效／靜音"><img class="ui-icon-img" src="assets/ui-btn-sound_on.png" alt="音效"></button>
+      <button class="btn-chip btn-icon-chip" id="btnRestart" type="button" title="返回酒館選角"><img class="ui-icon-img" src="assets/ui-btn-reset.png" alt="重選"></button>
     </div>
   </header>
 
@@ -63,6 +61,8 @@
   <!-- VIEW 0: TAVERN CHARACTER SELECTION -->
   <section class="view-panel active" id="viewSelect">
     <div class="select-card tavern-stage">
+      <button class="tavern-corner-gear" id="btnTavernSettings" type="button" title="設定與靜音" aria-label="設定與靜音"><img src="assets/ui-gear.png" alt="設定"></button>
+      <span class="tavern-version-tag" id="tavernVersionTag" aria-label="遊戲版本">v12</span>
       <div class="tavern-brand-banner has-logo" id="tavernBrandBanner">
         <img class="tavern-logo-img" src="assets/ui-logo.png" alt="喵喵勇者骰 Meowney Dice" draggable="false">
       </div>
@@ -72,18 +72,18 @@
           <div class="select-sub">7 大貓咪職業各具專屬規則與起手 4 白卡；固定 6 卡陣滿足骰面條件即點亮，出牌不扣骰！</div>
         </div>
         <div class="select-top-btns">
-          <button class="btn-chip btn-talent-open" id="btnOpenTalentsFromSelect" type="button">✨ 貓咖啡天賦 (<span id="selectShardCount">0</span> 碎片)</button>
-          <button class="btn-chip" id="btnOpenAchievementsFromSelect" type="button">🏆 貓貓成就<span class="achievement-claim-badge"></span></button>
-          <button class="btn-chip" id="btnOpenCodexFromSelect" type="button">📚 圖鑑</button>
+          <button class="btn-chip btn-talent-open" id="btnOpenTalentsFromSelect" type="button"><img class="ui-icon-img" src="assets/ui-btn-talent.png" alt="" data-ui-sys="1"> 貓咖啡天賦 (<span id="selectShardCount">0</span> 碎片)</button>
+          <button class="btn-chip" id="btnOpenAchievementsFromSelect" type="button"><img class="ui-icon-img" src="assets/ui-btn-trophy.png" alt="" data-ui-sys="1"> 貓貓成就<span class="achievement-claim-badge"></span></button>
+          <button class="btn-chip" id="btnOpenCodexFromSelect" type="button"><img class="ui-icon-img" src="assets/ui-btn-codex.png" alt=""> 圖鑑</button>
         </div>
       </div>
 
-      <div class="class-swipe-hint">左右滑動／點選 7 大貓咪職業，檢視初始血量、雙主動技與起手牌 ➔</div>
+      <div class="class-swipe-hint">左右滑動／點選 7 大貓咪職業，檢視初始血量、雙主動技與起手牌 ›</div>
       <div class="class-grid" id="classGrid"></div>
 
       <div class="select-actions">
         <span class="selected-class-summary" id="selectedClassSummary">已選擇：鐵壁貓騎士</span>
-        <button class="btn-gold" id="btnStartRun" type="button">開啟貓咪冒險之門 ➔</button>
+        <button class="btn-gold" id="btnStartRun" type="button">開啟貓咪冒險之門 ›</button>
       </div>
 
       <!-- Tavern Bottom 3-Book Dock (matching original Dicey Elementalist) -->
@@ -113,7 +113,7 @@
           <div class="enc-sub" id="doorsSub">撳發光嘅門就直接出發，7 步通往守關 Boss 大門！</div>
         </div>
         <div class="doors-top-btns">
-          <button class="btn-chip plinko-mode-btn" id="btnToggleNavMode" type="button" title="開／關毛線球彈珠選路" aria-pressed="false">🧶 開彈珠選路</button>
+          <button class="btn-chip plinko-mode-btn" id="btnToggleNavMode" type="button" title="開／關毛線球彈珠選路" aria-pressed="false"><img class="ui-icon-img" src="assets/ui-btn-plinko.png" alt=""> 開彈珠選路</button>
           <button class="btn-chip" id="btnViewRelicsMap" type="button">寶物 (<span id="relicCountMap">0</span>)</button>
           <button class="btn-chip" id="btnOpenReserveDoors" type="button">
             <img class="ui-icon-img" src="assets/ui-deck-scroll.png" alt=""> 卡包 (<span id="reserveCountDoors">0</span>)
@@ -140,7 +140,7 @@
 
         <div class="plinko-card" id="plinkoCard" style="display:none;">
           <div class="plinko-head">
-            <div class="plinko-title">🧶 毛線球釘板彈珠選路</div>
+            <div class="plinko-title"><img class="ui-icon-img status-icon-img" src="assets/ui-btn-plinko.png" alt=""> 毛線球釘板彈珠選路</div>
           </div>
           <div class="plinko-ball-bar" id="plinkoBallBar"></div>
           <div class="plinko-sub" id="plinkoStatus">左右移動滑鼠或手指瞄準，點擊即可發射毛線球彈珠選路！</div>
@@ -161,65 +161,135 @@
     </div>
   </section>
 
-  <!-- VIEW 2: 9:16 5-ZONE BATTLE SCREEN (Pixel Heroes Arena + Dicey Elementalist Wood/Parchment UI) -->
+  <!-- VIEW 2: V11 BATTLE SCREEN (Approved Tabletop Mockup: 55/25/12/8, Diagonal Arena, Full-Art Cards, Seated Bouncing Dice, Rich Console) -->
   <section class="view-panel" id="viewBattle">
-    <!-- ZONE 1 (0-44%H): 2.5D Battle Arena -->
+    <!-- Hidden legacy hooks preserved for zero-regression JS compatibility -->
+    <div class="battle-sr-hooks" style="display:none;" aria-hidden="true">
+      <div id="playerAvatar"></div>
+      <span id="playerName">鐵壁貓騎士</span>
+      <span id="playerPassiveTag">鐵壁</span>
+      <div id="battleRelicStrip"></div>
+      <span id="enemyName">軟泥史萊姆</span>
+      <span id="enemyTier">第 1 層 · 1 步</span>
+      <span id="enemyWeakness">弱點 ×1.5</span>
+      <button type="button" id="enemyPassiveBadge"><span id="enemyPassiveText">被動：載入中…</span></button>
+      <span id="battlePhaseLabel">玩家回合</span>
+    </div>
+
+    <!-- PRE-BATTLE FULL-SCREEN MONSTER INTRO OVERLAY -->
+    <div class="battle-intro-overlay" id="battleIntroOverlay" aria-hidden="true">
+      <div class="battle-intro-backdrop"></div>
+      <div class="battle-intro-card">
+        <div class="battle-intro-tier" id="battleIntroTier">第 1 層 · 遭遇戰</div>
+        <div class="battle-intro-stage">
+          <div class="battle-intro-ring"></div>
+          <div class="battle-intro-shadow"></div>
+          <div class="battle-intro-avatar" id="battleIntroAvatar"></div>
+        </div>
+        <div class="battle-intro-title-row">
+          <h2 class="battle-intro-name" id="battleIntroName">怪物名稱</h2>
+          <div class="battle-intro-weakness" id="battleIntroWeakness"></div>
+        </div>
+        <div class="battle-intro-briefing">
+          <div class="battle-intro-passive-box">
+            <div class="battle-intro-sec-label">怪物被動技能</div>
+            <div class="battle-intro-passive-name" id="battleIntroPassiveName">被動技能</div>
+            <div class="battle-intro-passive-desc" id="battleIntroPassiveDesc">載入中…</div>
+          </div>
+          <div class="battle-intro-intents-box">
+            <div class="battle-intro-sec-label">敵方招式意圖</div>
+            <div class="battle-intro-intents" id="battleIntroIntents"></div>
+          </div>
+        </div>
+        <button type="button" class="battle-intro-start-btn" id="btnBattleIntroStart">開始戰鬥</button>
+      </div>
+    </div>
+
+    <!-- ZONE 1 (55%H): Circular Stone Diagonal Battle Arena -->
     <div class="battle-arena" id="battleArena">
       <canvas id="battleVfxCanvas"></canvas>
 
-      <!-- Top Bar: Monster Passive Banner + Settings Gear + Turn Mark -->
+      <!-- Carved Oak Top Bar: Speed | 7 Floor Dots | Gold Pouch | Gear + Turn -->
       <div class="arena-top-bar">
         <div class="arena-top-left">
-          <button class="btn-chip speed-toggle-btn arena-speed-btn" id="btnBattleSpeedArena" type="button" title="切換 1× / 2× 戰鬥速度">⚡ 1×</button>
+          <button class="arena-wood-pill speed-toggle-btn arena-speed-btn" id="btnBattleSpeedArena" type="button" title="切換 1× / 2× 戰鬥速度"><img class="ui-icon-img" src="assets/ui-btn-speed.png" alt=""> 1×</button>
         </div>
-        <button type="button" class="passive-banner-btn" id="enemyPassiveBadge" title="點擊查看怪物被動技能詳情">
-          <span class="passive-orb"></span>
-          <span id="enemyPassiveText">被動：載入中…</span>
-        </button>
+        <div class="arena-progress-dots" id="arenaProgressDots" aria-label="本層進度"></div>
+        <div class="arena-gold-pill" id="battleGoldPill" title="目前持有金幣">
+          <img class="ui-icon-img" src="assets/icon-gold-pouch.png" alt="金幣">
+          <span id="battleGoldCount">40</span>
+        </div>
         <div class="arena-top-right">
           <button class="arena-gear-btn" id="btnBattleSettings" type="button" title="設定與靜音">
             <img src="assets/ui-gear.png" alt="設定">
           </button>
           <div class="arena-turn-badge" id="enemyTurnMark" title="目前回合">
-            <img src="assets/ui-turn-fist.png" alt="">
-            <span id="enemyTurnText">1回合</span>
+            <span id="enemyTurnText">回合 1</span>
           </div>
         </div>
       </div>
 
-      <!-- 2.5D Diagonal Combat Stage: Enemy Upper-Center + Nameplate Overhead vs Hero Lower-Center -->
+      <!-- 2.5D Diagonal Combat Stage: Enemy Upper-Right vs Hero Lower-Left -->
       <div class="arena-combat-stage">
-        <!-- Enemy Name, HP Bar, Weakness & Statuses anchored closely above Enemy -->
-        <div class="arena-enemy-hud">
-          <div class="enemy-nameplate-box">
-            <span class="combatant-name" id="enemyName">軟泥史萊姆</span>
-            <div class="hp-bar-wrap enemy-hp-wrap">
-              <div class="hp-bar-trail" id="enemyHpTrail" style="width: 100%"></div>
-              <div class="hp-bar-fill enemy" id="enemyHpFill" style="width: 100%"></div>
-              <div class="hp-text" id="enemyHpText">38 / 38</div>
+        <div class="arena-rune-floor" aria-hidden="true"></div>
+
+        <!-- UPPER-RIGHT: Enemy Unit (Tap to inspect Name / Passive / Weakness / Intent) -->
+        <div class="arena-enemy-unit" id="arenaEnemyUnit">
+          <div class="arena-enemy-hud" id="enemyHudInspect" role="button" tabindex="0" title="點擊查看怪物名稱、技能與意圖">
+            <div class="ornate-hp-frame enemy-hp-frame">
+              <span class="hp-endcap left"></span>
+              <div class="hp-bar-wrap enemy-hp-wrap">
+                <div class="hp-bar-trail" id="enemyHpTrail" style="width: 100%"></div>
+                <div class="hp-bar-fill enemy" id="enemyHpFill" style="width: 100%"></div>
+                <div class="hp-text" id="enemyHpText">38 / 38</div>
+              </div>
+              <span class="hp-endcap right"></span>
+            </div>
+            <div class="enemy-shield-subbar" id="enemyShieldSubbar" style="display:none;">
+              <div class="enemy-shield-fill" id="enemyShieldFill" style="width:0%"></div>
             </div>
           </div>
-          <div class="arena-enemy-meta-row">
-            <span class="combatant-role" id="enemyTier">第 1 層 · 1 步</span>
-            <span class="weakness-pill" id="enemyWeakness">弱點 ×1.5</span>
-            <div class="status-row arena-enemy-statuses" id="enemyStatuses"></div>
+          <div class="status-icon-row arena-enemy-statuses" id="enemyStatuses"></div>
+
+          <!-- Enemy Sprite Stage (id="enemyCard" preserved for VFX/hit-shake hooks; clickable to inspect!) -->
+          <div class="combatant-card arena-enemy-stage" id="enemyCard" role="button" tabindex="0" title="點擊查看怪物詳情">
+            <div class="float-layer" id="enemyFloat"></div>
+            <div class="enemy-ground-shadow"></div>
+            <div class="avatar-box arena-enemy-avatar" id="enemyAvatar"></div>
           </div>
         </div>
 
-        <!-- Enemy Sprite Stage (id="enemyCard" preserved for VFX/hit-shake hooks) -->
-        <div class="combatant-card arena-enemy-stage" id="enemyCard">
-          <div class="float-layer" id="enemyFloat"></div>
-          <div class="enemy-ground-shadow"></div>
-          <div class="avatar-box arena-enemy-avatar" id="enemyAvatar"></div>
+        <!-- LOWER-LEFT: Hero Cat Unit (Tap Cat to open Relics/Equipment Modal; HP Bar under feet) -->
+        <div class="arena-hero-unit" id="arenaHeroUnit">
+          <div class="combatant-card arena-hero-stage" id="playerCard" role="button" tabindex="0" title="點擊勇者貓咪查看已裝備寶物">
+            <div class="float-layer" id="playerFloat"></div>
+            <div class="hero-ground-aura" id="heroGroundAura"></div>
+            <div class="avatar-box arena-hero-back" id="playerBackAvatar"></div>
+            <span class="hero-relic-cue" id="heroRelicCue" style="display:none;" title="點擊查看貓咪寶物"></span>
+            <div class="hero-floor-pips" id="heroFloorPips"></div>
+          </div>
+
+          <!-- Hero HP & Shield Bar anchored directly under Hero's feet (NO hero name!) -->
+          <div class="hero-foot-hud">
+            <div class="ornate-hp-frame hero-hp-frame">
+              <span class="hp-endcap left"></span>
+              <div class="hp-bar-wrap player-hp-bar">
+                <div class="hp-bar-trail" id="playerHpTrail" style="width: 100%"></div>
+                <div class="hp-bar-fill player" id="playerHpFill" style="width: 100%"></div>
+                <div class="hp-text" id="playerHpText">70 / 70</div>
+              </div>
+              <span class="hp-endcap right"></span>
+            </div>
+            <div class="rage-bar-wrap hero-shield-subbar" title="護盾／職業專精能量">
+              <div class="rage-bar-fill" id="playerRageFill" style="width: 0%"></div>
+              <div class="rage-bar-text" id="playerRageText"></div>
+            </div>
+          </div>
+          <div class="status-icon-row arena-hero-statuses" id="playerStatuses"></div>
         </div>
 
-        <!-- Player Back-View Stage (id="playerCard" preserved for VFX/hit-shake/shield-flash hooks) -->
-        <div class="combatant-card arena-hero-stage" id="playerCard">
-          <div class="float-layer" id="playerFloat"></div>
-          <div class="hero-ground-aura" id="heroGroundAura"></div>
-          <div class="avatar-box arena-hero-back" id="playerBackAvatar"></div>
-          <div class="hero-floor-pips" id="heroFloorPips"></div>
-        </div>
+        <!-- LOWER-RIGHT OPEN CORNER: Sculpted Antique-Gold End Turn Button -->
+        <button class="btn-end arena-end-turn-btn" id="btnEndTurn" type="button">結束回合</button>
       </div>
 
       <!-- Enemy Turn Reveal Panel (Hidden in player turn; slides in during enemy turn) -->
@@ -232,26 +302,11 @@
         <div class="enemy-hand-grid" id="enemyHandGrid"></div>
       </div>
 
-      <!-- Compact Toast Banner inside Arena Bottom Edge -->
-      <div class="battle-banner" id="battleBanner">戰鬥開始！只要骰子滿足條件即點亮下方卡牌，出牌「不會」消耗骰子！</div>
+      <!-- Transient Subtle Toast Banner -->
+      <div class="battle-banner" id="battleBanner"></div>
     </div>
 
-    <!-- ZONE 2: Mid Strip (Left: Potions + DECK | Right: END TURN) -->
-    <div class="battle-mid-strip">
-      <div class="battle-mid-left">
-        <div class="battle-potions-row" id="battlePotions" title="貓草藥水欄（點擊使用）"></div>
-        <button class="battle-deck-btn" id="btnBattleDeck" type="button" title="查看目前牌組與備用卡包">
-          <img src="assets/ui-deck-scroll.png" alt="DECK">
-          <span>牌組</span>
-        </button>
-      </div>
-      <div class="battle-mid-center">
-        <span id="battlePhaseLabel" class="battle-turn-chip">⚔️ 玩家回合</span>
-      </div>
-      <button class="btn-end battle-end-btn" id="btnEndTurn" type="button">結束回合</button>
-    </div>
-
-    <!-- ZONE 3 (47-76%H): Strict 3x2 Hand Card Tabletop -->
+    <!-- ZONE 2 (25%H): Strict 3x2 Full-Bleed Art Hand Cards Tabletop -->
     <section class="hand-section battle-zone-hand">
       <div class="hand-header-sr">
         <span id="turnLabel">TURN 1</span>
@@ -259,49 +314,37 @@
       <div class="hand-grid-6" id="handGrid"></div>
     </section>
 
-    <!-- ZONE 4 (77-85%H): Carved Wooden 5-Dice Trough -->
+    <!-- ZONE 3 (12%H): Unified Carved Oak & Bronze 5-Dice Trough -->
     <section class="battle-zone-dice">
       <span id="diceAvailBadge" class="dice-avail-sr">可用: 5/5</span>
       <div class="dice-tray" id="diceTray"></div>
     </section>
 
-    <!-- ZONE 5 (86-100%H): Carved Oak Bottom Console HUD -->
+    <!-- ZONE 4 (8%H): Rich Carved Oak Bottom Console (2 Circular Skills | Potions + Spellbook Deck | 3D Reroll Die) -->
     <footer class="battle-bottom-hud">
       <div class="bottom-hud-main">
-        <!-- Left: Portrait + HP + Energy/Shield + Relics -->
-        <div class="bottom-hero-unit">
-          <div class="hero-portrait-frame" id="playerAvatar"></div>
-          <div class="hero-bars-col">
-            <div class="hero-name-tag-row">
-              <span class="combatant-name" id="playerName">鐵壁貓騎士</span>
-              <span class="combatant-role" id="playerPassiveTag">鐵壁</span>
-            </div>
-            <div class="hp-bar-wrap player-hp-bar">
-              <div class="hp-bar-trail" id="playerHpTrail" style="width: 100%"></div>
-              <div class="hp-bar-fill player" id="playerHpFill" style="width: 100%"></div>
-              <div class="hp-text" id="playerHpText">70 / 70</div>
-            </div>
-            <div class="rage-bar-wrap" title="護盾／職業專精能量">
-              <div class="rage-bar-fill" id="playerRageFill" style="width: 0%"></div>
-              <div class="rage-bar-text" id="playerRageText">護盾 0</div>
-            </div>
-            <div class="status-row player-inline-statuses" id="playerStatuses"></div>
-          </div>
+        <!-- Left: 2 Ornate Circular Antique-Bronze Hero Active Skill Medallions -->
+        <div class="skills-row bottom-skills-group" id="playerSkillsRow"></div>
+
+        <!-- Center: Rich Recessed Potions + Ornate Leather Spellbook Deck Tray -->
+        <div class="bottom-utility-tray">
+          <div class="battle-potions-row" id="battlePotions" title="貓草藥水欄（點擊使用）"></div>
+          <button class="battle-deck-book-btn" id="btnBattleDeck" type="button" title="查看目前牌組與備用卡包">
+            <img src="assets/book-codex.png" alt="牌組" draggable="false">
+            <span class="deck-book-count" id="battleDeckCount">6</span>
+          </button>
         </div>
 
-        <!-- Middle: 2 Hero Active Skill Square Icon Buttons -->
-        <div class="skills-row" id="playerSkillsRow"></div>
-
-        <!-- Right: 3D Ivory-Gold Protruding REROLL Die -->
+        <!-- Right: Protruding Circular 3D Reroll Die + Remaining Rolls Badge -->
         <button class="reroll-die-btn" id="btnReroll" type="button" title="重擲未鎖定骰子">
-          <img src="assets/ui-reroll-btn.png" alt="重擲">
-          <span class="reroll-badge">重擲 <b id="rerollCount">2</b></span>
+          <img src="assets/ui-reroll-btn.png" alt="重擲" draggable="false">
+          <span class="reroll-badge" id="rerollCount">2</span>
         </button>
       </div>
-
-      <!-- Very Bottom Edge: 10-Slot Miniature Brass-Framed Relic Strip -->
-      <div class="battle-relic-strip" id="battleRelicStrip"></div>
     </footer>
+
+    <!-- Floating Tap-to-Inspect Status Tooltip Popover -->
+    <div class="status-inspect-popover" id="statusInspectPopover" role="dialog" aria-hidden="true"></div>
   </section>
 
   <!-- VIEW 3: BLUE ENCOUNTER (CASINO / FUSION / BLOOD ALTAR / RUNE ALTAR) -->
@@ -333,15 +376,15 @@
         </div>
       </div>
       <div class="event-altar-box" id="eventAltarBox" style="display:none;">
-        <div class="event-altar-glyph">🔮</div>
+        <div class="event-altar-glyph"><img class="meowney-sprite" src="assets/icon-rune-crystal.png" alt="符文結晶" style="width:48px;height:48px;"></div>
         <div style="font-weight:900; font-size:1.05rem; color:#F3E8FF;">古代附魔祭壇 · 符文共鳴</div>
         <div style="font-size:0.86rem; color:#CBD5F5; max-width:520px; line-height:1.5;">觸摸奧術結晶，為你牌陣中任意 1 張卡牌免費進行 3 選 1 符文詞條鍛造（可覆蓋舊詞條）！</div>
       </div>
       <div class="event-interactive-area" id="eventInteractiveArea" style="display:none;"></div>
       <div class="battle-banner" id="eventResultBanner">奇遇載入中…</div>
       <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-        <button class="btn-gold" id="btnEventRoll" type="button" style="display:none;">✦ 開始奇遇</button>
-        <button class="btn-primary" id="btnEventLeave" type="button">繼續前進（前往下一關）➔</button>
+        <button class="btn-gold" id="btnEventRoll" type="button" style="display:none;">開始奇遇</button>
+        <button class="btn-primary" id="btnEventLeave" type="button">繼續前進（前往下一關）›</button>
       </div>
     </div>
   </section>
@@ -359,11 +402,11 @@
           <div class="shop-bubble-row">
             <div class="shop-bubble-avatar" id="shopAvatar"><img class="meowney-sprite" src="assets/npc-shopkeeper.png" alt="紙箱怪商人"></div>
             <div>
-              <div class="shop-bubble-title">歡迎光臨！<span id="shopVipBadge" class="seen-badge" style="display:none;">🎫 會員 8 折</span></div>
+              <div class="shop-bubble-title">歡迎光臨！<span id="shopVipBadge" class="seen-badge" style="display:none;">會員 8 折</span></div>
               <div class="shop-bubble-gold">持有：<strong id="shopGoldText" style="color:#b45309;">40</strong></div>
             </div>
           </div>
-          <button class="btn-chip shop-refresh-inline" id="btnShopRefresh" type="button" style="display:none;">🔄 免費刷新 (1)</button>
+          <button class="btn-chip shop-refresh-inline" id="btnShopRefresh" type="button" style="display:none;"><img class="ui-icon-img status-icon-img" src="assets/ui-btn-reset.png" alt=""> 免費刷新 (1)</button>
         </div>
       </div>
       <div class="shop-cards-shelf">
@@ -419,7 +462,7 @@
         <div class="shop-artifacts-grid" id="shopArtifactsGrid"></div>
       </div>
       <div style="display:flex; justify-content:flex-end;">
-        <button class="btn-primary" id="btnLeaveShop" type="button">離開商店 ➔</button>
+        <button class="btn-primary" id="btnLeaveShop" type="button">離開商店 ›</button>
       </div>
     </div>
   </section>
@@ -475,7 +518,7 @@
       </div>
       <div class="chest-reward-box" id="chestRewardBox"></div>
       <div style="display:flex; justify-content:center; gap:12px;">
-        <button class="btn-gold" id="btnChestContinue" type="button">收下秘寶，返回選門 ➔</button>
+        <button class="btn-gold" id="btnChestContinue" type="button">收下秘寶，返回選門 ›</button>
       </div>
     </div>
   </section>
@@ -489,16 +532,16 @@
           <div class="enc-sub" id="codexMetaStats">收錄全部卡牌、怪物牌陣與貓咪寶物。</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-chip" id="btnOpenAchievementsFromCodex" type="button">🏆 貓貓成就<span class="achievement-claim-badge"></span></button>
-          <button class="btn-primary" id="btnCodexBack" type="button">⬅ 返回</button>
+          <button class="btn-chip" id="btnOpenAchievementsFromCodex" type="button"><img class="ui-icon-img" src="assets/ui-btn-trophy.png" alt="" data-ui-sys="1"> 貓貓成就<span class="achievement-claim-badge"></span></button>
+          <button class="btn-primary" id="btnCodexBack" type="button">‹ 返回</button>
         </div>
       </div>
       <div id="codexCollection"></div>
       <div class="codex-tabs">
-        <button class="btn-chip active-tab" data-codex-tab="cards" type="button">🃏 卡牌圖鑑 (106)</button>
-        <button class="btn-chip" data-codex-tab="monsters" type="button">👾 怪物圖鑑 (42)</button>
-        <button class="btn-chip" data-codex-tab="relics" type="button">🏺 貓咪寶物圖鑑 (27)</button>
-        <button class="btn-chip" id="btnToggleCodexUpgrade" type="button" style="margin-left:auto;">✨ 切換強化後 (+)</button>
+        <button class="btn-chip active-tab" data-codex-tab="cards" type="button"><img class="ui-icon-img" src="assets/ui-btn-codex.png" alt=""> 卡牌圖鑑 (106)</button>
+        <button class="btn-chip" data-codex-tab="monsters" type="button"><img class="ui-icon-img" src="assets/ui-btn-combat.png" alt=""> 怪物圖鑑 (42)</button>
+        <button class="btn-chip" data-codex-tab="relics" type="button"><img class="ui-icon-img" src="assets/ui-btn-trophy.png" alt=""> 貓咪寶物圖鑑 (27)</button>
+        <button class="btn-chip" id="btnToggleCodexUpgrade" type="button" style="margin-left:auto;"><img class="ui-icon-img" src="assets/ui-btn-talent.png" alt=""> 切換強化後 (+)</button>
       </div>
       <div class="codex-grid" id="codexGrid"></div>
     </div>
@@ -515,7 +558,7 @@
     <div id="rewardRelicArea"></div>
     <div class="reward-grid" id="rewardGrid"></div>
     <div style="display:flex; justify-content:flex-end; gap:10px;">
-      <button class="btn-chip" id="btnSkipReward" type="button">放棄新卡，換取 +15 金幣 ➔</button>
+      <button class="btn-chip" id="btnSkipReward" type="button">放棄新卡，換取 +15 金幣 ›</button>
     </div>
   </div>
 </div>
@@ -530,7 +573,7 @@
     <div id="replaceNewCardBox" style="max-width:260px; margin:0 auto; width:100%;"></div>
     <div class="deck-grid" id="replaceDeckGrid"></div>
     <div style="display:flex; justify-content:flex-end; gap:10px;">
-      <button class="btn-chip" id="btnCancelReplace" type="button">放入備用卡包 ➔</button>
+      <button class="btn-chip" id="btnCancelReplace" type="button">放入備用卡包 ›</button>
     </div>
   </div>
 </div>
@@ -579,7 +622,7 @@
 <div class="modal-backdrop" id="enchantModal">
   <div class="modal-box">
     <div class="modal-header">
-      <div class="modal-title" id="enchantTitle">🔮 符文附魔（詞條鍛造）</div>
+      <div class="modal-title" id="enchantTitle"><img class="ui-icon-img modal-title-icon" src="assets/icon-rune-crystal.png" alt=""> 符文附魔（詞條鍛造）</div>
       <button class="btn-chip" id="btnCancelEnchant" type="button">✕ 取消返回</button>
     </div>
     <div class="modal-sub" id="enchantSub">選擇 1 張出戰卡牌，從隨機 3 個奧術符文中擇一鑲嵌：</div>
@@ -588,7 +631,7 @@
     </div>
     <div id="enchantStepRunes" style="display:none; flex-direction:column; gap:14px;">
       <div id="enchantTargetCardBox" style="max-width:260px; margin:0 auto; width:100%;"></div>
-      <div style="font-size:0.86rem; font-weight:800; color:#FFF3B0; text-align:center;">👇 點擊選擇以下 3 個隨機符文之一進行鑲嵌：</div>
+      <div style="font-size:0.86rem; font-weight:800; color:#FFF3B0; text-align:center;">點擊選擇以下 3 個隨機符文之一進行鑲嵌：</div>
       <div class="enchant-choice-grid" id="enchantRuneGrid"></div>
     </div>
   </div>
@@ -599,13 +642,13 @@
   <div class="modal-box talent-modal-box">
     <div class="modal-header" style="flex-wrap:wrap;">
       <div>
-        <div class="modal-title">✨ 貓咖啡天賦樹 · 永久覺醒</div>
+        <div class="modal-title"><img class="ui-icon-img modal-title-icon" src="assets/ui-btn-talent.png" alt=""> 貓咖啡天賦樹 · 永久覺醒</div>
         <div class="modal-sub" style="font-size:0.82rem; margin-top:2px;">使用冒險結算獲得的「貓掌碎片」永久點亮星座節點，開新局或重開均永久保留！</div>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="shard-pill" id="talentShardBalance">💎 0 貓掌碎片</span>
-        <button class="btn-chip" id="btnOpenAchievementsFromTalent" type="button">🏆 貓貓成就<span class="achievement-claim-badge"></span></button>
-        <button class="btn-chip" id="btnResetTalents" type="button">🔄 免費重置天賦</button>
+        <span class="shard-pill" id="talentShardBalance"><img class="ui-icon-img status-icon-img" src="assets/talent-shard_harvest.png" alt=""> 0 貓掌碎片</span>
+        <button class="btn-chip" id="btnOpenAchievementsFromTalent" type="button"><img class="ui-icon-img" src="assets/ui-btn-trophy.png" alt="" data-ui-sys="1"> 貓貓成就<span class="achievement-claim-badge"></span></button>
+        <button class="btn-chip" id="btnResetTalents" type="button"><img class="ui-icon-img" src="assets/ui-btn-reset.png" alt=""> 免費重置天賦</button>
         <button class="btn-chip" id="btnCloseTalent" type="button">✕ 關閉</button>
       </div>
     </div>
@@ -618,11 +661,11 @@
   <div class="modal-box achievement-modal-box">
     <div class="modal-header" style="flex-wrap:wrap;">
       <div>
-        <div class="modal-title">🏆 貓貓成就 · 局外養成</div>
+        <div class="modal-title"><img class="ui-icon-img modal-title-icon" src="assets/ui-btn-trophy.png" alt=""> 貓貓成就 · 局外養成</div>
         <div class="modal-sub" style="font-size:0.82rem; margin-top:2px;">完成成就領「貓掌碎片」，再去貓咖啡天賦樹升永久加成！</div>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="shard-pill" id="achievementShardBalance">💎 0 貓掌碎片</span>
+        <span class="shard-pill" id="achievementShardBalance"><img class="ui-icon-img status-icon-img" src="assets/talent-shard_harvest.png" alt=""> 0 貓掌碎片</span>
         <button class="btn-chip" id="btnCloseAchievement" type="button">✕ 關閉</button>
       </div>
     </div>
@@ -644,21 +687,21 @@
           <div class="settings-label">遊戲音效</div>
           <div class="settings-sub" id="settingsSoundStatus">目前正常播放所有合成音效</div>
         </div>
-        <button class="btn-chip settings-sound-btn" id="btnModalSoundToggle" type="button" aria-pressed="false">🔊 開啟</button>
+        <button class="btn-chip settings-sound-btn" id="btnModalSoundToggle" type="button" aria-pressed="false"><img class="ui-icon-img" src="assets/ui-btn-sound_on.png" alt=""> 開啟</button>
       </div>
       <div class="settings-row">
         <div class="settings-label-group">
           <div class="settings-label">戰鬥速度</div>
           <div class="settings-sub">切換敵人出牌與特效速度</div>
         </div>
-        <button class="btn-chip speed-toggle-btn" id="btnModalSpeedToggle" type="button">⚡ 1×</button>
+        <button class="btn-chip speed-toggle-btn" id="btnModalSpeedToggle" type="button"><img class="ui-icon-img" src="assets/ui-btn-speed.png" alt=""> 1×</button>
       </div>
       <div class="settings-row">
         <div class="settings-label-group">
           <div class="settings-label">返回酒館</div>
           <div class="settings-sub">放棄目前進度或重新選擇職業</div>
         </div>
-        <button class="btn-chip" id="btnModalRestartRun" type="button">🔄 重選職業</button>
+        <button class="btn-chip" id="btnModalRestartRun" type="button"><img class="ui-icon-img" src="assets/ui-btn-reset.png" alt=""> 重選職業</button>
       </div>
     </div>
     <div class="settings-footer">

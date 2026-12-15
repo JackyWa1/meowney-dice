@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meowney-dice-pwa-v9';
+const CACHE_NAME = 'meowney-dice-pwa-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,11 @@ const CORE_ASSETS = [
   './data.js',
   './game.js',
   './manifest.webmanifest',
+  './assets/fonts/fonts.css',
+  './assets/fonts/cinzel-0.woff2',
+  './assets/fonts/cinzel-1.woff2',
+  './assets/fonts/orbitron-0.woff2',
+  './assets/fonts/noto-sans-tc-var.woff2',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png'

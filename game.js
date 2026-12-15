@@ -14,6 +14,7 @@
   const META_KEY = 'dicey_elementalist_v2_meta';
   const TALENTS_KEY = 'dicey_meta_talents_v1';
   const SOUND_MUTE_KEY = 'dicey_sound_muted';
+  const APP_VERSION = 'v12';
   const TOTAL_ACTS = 3;
   const MAP_ROWS = 7;
 
@@ -25,51 +26,281 @@
   }
 
   /* =========================================================
-     0. FLOATING ARCANE NEON DUST PARTICLES (CANVAS)
+     0. DUO-SAFE AMBIENT & CELEBRATION PARTICLE ENGINE (CANVAS)
+        - Tavern floating dust & hearth embers
+        - Class selection golden aura burst
+        - Sanctuary glowing door motes
+        - Victory golden confetti / stardust shower
+        - Zero shadowBlur per particle, DPR <= 1.5, strict caps
      ========================================================= */
-  (function initDustParticles() {
+  const ambientFx = (() => {
     const canvas = document.getElementById('dustCanvas');
-    if (!canvas) return;
+    if (!canvas) {
+      return { burstClassAura() {}, victoryGoldShower() {} };
+    }
     const ctx = canvas.getContext('2d');
-    const colors = ['#00F0FF', '#B026FF', '#FF4D00', '#FFB800', '#00FF9D'];
-    const particles = [];
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const MAX_AMBIENT = reducedMotion ? 14 : 34;
+    const MAX_BURST = reducedMotion ? 20 : 56;
+    const ambient = [];
+    const bursts = [];
+    let w = window.innerWidth, h = window.innerHeight, dpr = 1;
+    let frameCount = 0;
+    let victoryTimer = 0;
+    let doorRectsCache = [];
+    let lastDoorCacheMs = 0;
+
     function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     window.addEventListener('resize', resize);
-    for (let i = 0; i < 42; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: 1 + Math.random() * 2.2,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: -0.15 - Math.random() * 0.35,
-        color: colors[i % colors.length],
-        alpha: 0.25 + Math.random() * 0.55
+
+    function currentMode() {
+      if (document.body.classList.contains('in-battle')) return 'battle';
+      const sel = document.getElementById('viewSelect');
+      if (sel && sel.classList.contains('active')) return 'tavern';
+      const dr = document.getElementById('viewDoors');
+      if (dr && dr.classList.contains('active')) return 'doors';
+      return 'other';
+    }
+
+    function spawnTavernParticle(initial = false) {
+      const isEmber = Math.random() < 0.36;
+      const emberColors = ['#ff8c2b', '#ff5a1f', '#ffd25a', '#ffae42'];
+      const dustColors = ['#fff3b0', '#f7d89c', '#e6c88a'];
+      return {
+        kind: isEmber ? 'ember' : 'dust',
+        x: isEmber ? (w * 0.22 + Math.random() * w * 0.56) : Math.random() * w,
+        y: initial ? Math.random() * h : (isEmber ? h * (0.55 + Math.random() * 0.45) : h + 8),
+        r: isEmber ? (1.2 + Math.random() * 1.9) : (1.0 + Math.random() * 1.6),
+        vx: (Math.random() - 0.5) * (isEmber ? 0.42 : 0.22),
+        vy: isEmber ? (-0.45 - Math.random() * 0.65) : (-0.12 - Math.random() * 0.24),
+        phase: Math.random() * Math.PI * 2,
+        color: isEmber ? emberColors[(Math.random() * emberColors.length) | 0] : dustColors[(Math.random() * dustColors.length) | 0],
+        alpha: isEmber ? (0.45 + Math.random() * 0.45) : (0.18 + Math.random() * 0.34),
+        life: 1,
+        decay: isEmber ? (0.0045 + Math.random() * 0.004) : (0.0018 + Math.random() * 0.0015)
+      };
+    }
+
+    const DOOR_COLORS = {
+      monster: ['#fb7185', '#ff4d00', '#fda4af'],
+      elite:   ['#f43f5e', '#ffb800', '#fb7185'],
+      boss:    ['#ef4444', '#ffd84d', '#f97316'],
+      event:   ['#c084fc', '#a855f7', '#e9d5ff'],
+      shop:    ['#ffd84d', '#ffb800', '#fff3b0'],
+      chest:   ['#38bdf8', '#7dd3fc', '#fff3b0'],
+      camp:    ['#34d399', '#fbbf24', '#a7f3d0']
+    };
+
+    function refreshDoorRects(now) {
+      if (now - lastDoorCacheMs < 420) return;
+      lastDoorCacheMs = now;
+      const doors = document.querySelectorAll('#roomDoors .room-door');
+      doorRectsCache = [];
+      doors.forEach(d => {
+        const r = d.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        let dtype = 'monster';
+        for (const k of Object.keys(DOOR_COLORS)) {
+          if (d.classList.contains(`door-type-${k}`)) { dtype = k; break; }
+        }
+        doorRectsCache.push({ x: r.left, y: r.top, w: r.width, h: r.height, dtype });
       });
     }
-    function tick() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const p of particles) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
-        if (p.x < -10) p.x = canvas.width + 10;
-        if (p.x > canvas.width + 10) p.x = -10;
-        ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+
+    function spawnDoorMote() {
+      if (!doorRectsCache.length) return null;
+      const d = doorRectsCache[(Math.random() * doorRectsCache.length) | 0];
+      const pal = DOOR_COLORS[d.dtype] || DOOR_COLORS.monster;
+      return {
+        kind: 'door',
+        x: d.x + d.w * (0.18 + Math.random() * 0.64),
+        y: d.y + d.h * (0.35 + Math.random() * 0.55),
+        r: 1.3 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: -0.35 - Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2,
+        color: pal[(Math.random() * pal.length) | 0],
+        alpha: 0.42 + Math.random() * 0.42,
+        life: 1,
+        decay: 0.011 + Math.random() * 0.008
+      };
+    }
+
+    for (let i = 0; i < MAX_AMBIENT; i++) ambient.push(spawnTavernParticle(true));
+
+    function burstClassAura(el) {
+      if (!el || reducedMotion) return;
+      const r = el.getBoundingClientRect();
+      if (!r || r.width <= 0) return;
+      const colors = ['#ffd84d', '#fff3b0', '#ffb800', '#38bdf8'];
+      const count = 18;
+      for (let i = 0; i < count; i++) {
+        if (bursts.length >= MAX_BURST) bursts.shift();
+        const edge = i % 4;
+        let x, y;
+        if (edge === 0) { x = r.left + Math.random() * r.width; y = r.top + 4; }
+        else if (edge === 1) { x = r.left + Math.random() * r.width; y = r.bottom - 4; }
+        else if (edge === 2) { x = r.left + 4; y = r.top + Math.random() * r.height; }
+        else { x = r.right - 4; y = r.top + Math.random() * r.height; }
+        bursts.push({
+          kind: 'aura',
+          x, y,
+          vx: (x - (r.left + r.width * 0.5)) * 0.012 + (Math.random() - 0.5) * 0.55,
+          vy: -0.7 - Math.random() * 1.25,
+          r: 1.8 + Math.random() * 2.4,
+          color: colors[i % colors.length],
+          life: 1,
+          decay: 0.022 + Math.random() * 0.014,
+          spin: Math.random() * Math.PI * 2
+        });
       }
+    }
+
+    function victoryGoldShower(isGrand = false) {
+      if (reducedMotion) return;
+      const colors = ['#ffd84d', '#fff3b0', '#ffb703', '#fde047', '#ff9e00'];
+      const count = isGrand ? 50 : 34;
+      victoryTimer = Math.max(victoryTimer, isGrand ? 220 : 150);
+      document.body.classList.add('fx-victory-active');
+      for (let i = 0; i < count; i++) {
+        if (bursts.length >= MAX_BURST) bursts.shift();
+        bursts.push({
+          kind: 'gold',
+          x: Math.random() * w,
+          y: -12 - Math.random() * (h * 0.35),
+          vx: (Math.random() - 0.5) * 1.15,
+          vy: 1.3 + Math.random() * 2.1,
+          r: 2.2 + Math.random() * 2.8,
+          color: colors[i % colors.length],
+          life: 1,
+          decay: 0.006 + Math.random() * 0.005,
+          spin: Math.random() * Math.PI * 2,
+          spinSpd: (Math.random() - 0.5) * 0.16
+        });
+      }
+    }
+
+    function drawSoftGlowDot(x, y, r, color, alpha) {
+      ctx.globalAlpha = alpha * 0.28;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function tick(now) {
       requestAnimationFrame(tick);
+      if (document.hidden) return;
+      frameCount++;
+      const mode = currentMode();
+      ctx.clearRect(0, 0, w, h);
+
+      if (mode === 'tavern') {
+        while (ambient.length < MAX_AMBIENT) ambient.push(spawnTavernParticle(false));
+        for (let i = ambient.length - 1; i >= 0; i--) {
+          const p = ambient[i];
+          if (p.kind === 'door') { ambient.splice(i, 1); continue; }
+          p.phase += 0.035;
+          p.x += p.vx + Math.sin(p.phase) * (p.kind === 'ember' ? 0.28 : 0.12);
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0 || p.y < -12 || p.x < -12 || p.x > w + 12) {
+            ambient[i] = spawnTavernParticle(false);
+            continue;
+          }
+          const flicker = p.kind === 'ember' ? (0.72 + 0.28 * Math.sin(p.phase * 2.8)) : 1;
+          const a = p.alpha * Math.min(1, p.life * 2.2) * flicker;
+          drawSoftGlowDot(p.x, p.y, p.r, p.color, a);
+        }
+      } else if (mode === 'doors') {
+        refreshDoorRects(now || performance.now());
+        const targetCount = reducedMotion ? 10 : 22;
+        if (ambient.length < targetCount && frameCount % 3 === 0) {
+          const m = spawnDoorMote();
+          if (m) ambient.push(m);
+        }
+        for (let i = ambient.length - 1; i >= 0; i--) {
+          const p = ambient[i];
+          if (p.kind !== 'door') { ambient.splice(i, 1); continue; }
+          p.phase += 0.06;
+          p.x += p.vx + Math.sin(p.phase) * 0.22;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0) { ambient.splice(i, 1); continue; }
+          const a = p.alpha * Math.sin(p.life * Math.PI);
+          drawSoftGlowDot(p.x, p.y, p.r, p.color, a);
+        }
+      } else if (mode === 'other') {
+        const maxOther = reducedMotion ? 8 : 16;
+        if (ambient.length > maxOther) ambient.length = maxOther;
+        while (ambient.length < maxOther) ambient.push(spawnTavernParticle(true));
+        for (let i = ambient.length - 1; i >= 0; i--) {
+          const p = ambient[i];
+          if (p.kind === 'door') { ambient.splice(i, 1); continue; }
+          p.x += p.vx * 0.7;
+          p.y += p.vy * 0.65;
+          p.life -= p.decay * 0.7;
+          if (p.life <= 0 || p.y < -12) { ambient[i] = spawnTavernParticle(false); continue; }
+          drawSoftGlowDot(p.x, p.y, p.r * 0.9, p.color, p.alpha * 0.65 * Math.min(1, p.life * 2));
+        }
+      }
+
+      if (bursts.length > 0) {
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.life -= b.decay;
+          if (b.kind === 'gold') {
+            b.spin += b.spinSpd;
+            b.vx += Math.sin(b.spin) * 0.03;
+            if (b.y > h + 16 || b.life <= 0) { bursts.splice(i, 1); continue; }
+            const a = Math.min(1, b.life * 1.8) * (0.65 + 0.35 * Math.abs(Math.cos(b.spin)));
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.rotate(b.spin);
+            ctx.globalAlpha = a * 0.3;
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, b.r * 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = a;
+            ctx.fillRect(-b.r, -b.r * 0.55, b.r * 2, b.r * 1.1);
+            ctx.restore();
+          } else {
+            b.vx *= 0.96;
+            b.vy *= 0.97;
+            if (b.life <= 0) { bursts.splice(i, 1); continue; }
+            drawSoftGlowDot(b.x, b.y, b.r * b.life, b.color, b.life * 0.95);
+          }
+        }
+      }
+
+      if (victoryTimer > 0) {
+        victoryTimer--;
+        if (victoryTimer === 0 && !bursts.some(b => b.kind === 'gold')) {
+          document.body.classList.remove('fx-victory-active');
+        }
+      } else if (document.body.classList.contains('fx-victory-active') && !bursts.some(b => b.kind === 'gold')) {
+        document.body.classList.remove('fx-victory-active');
+      }
+      ctx.globalAlpha = 1;
     }
     requestAnimationFrame(tick);
+
+    return { burstClassAura, victoryGoldShower };
   })();
 
   /* =========================================================
@@ -259,13 +490,20 @@
     'ach-boss_bopper_5.png', 'ach-nine_lives.png', 'ach-home_hero.png',
     'ach-home_hero_3.png', 'ach-explorer_5.png', 'ach-explorer_15.png',
     'ach-card_collector.png', 'ach-card_master.png', 'ach-monster_spotter.png',
-    'ach-monster_tamer.png', 'ach-treasure_cat.png', 'ach-treasure_hoard.png'
+    'ach-monster_tamer.png', 'ach-treasure_cat.png', 'ach-treasure_hoard.png',
+    'icon-heal-bandage.png', 'icon-rune-crystal.png', 'icon-forge-anvil.png', 'icon-blood-orb.png',
+    'icon-casino-dice.png', 'icon-gold-pouch.png', 'icon-purge-broom.png', 'icon-camp-rest.png', 'icon-demon-pact.png',
+    'door-boss.png', 'door-monster.png', 'door-elite.png', 'door-event.png', 'door-shop.png', 'door-chest.png', 'door-camp.png',
+    'ui-shield.png', 'ui-gear.png', 'die-lock.png', 'potion-heal_potion_m.png'
   ]);
   function hasExtraAsset(filename) {
     return WANINTER_READY_ASSETS.has(filename);
   }
   function coinHtml(cls = 'coin-inline') {
     return `<img class="ui-icon-img ${cls}" src="assets/ui-coin.png" alt="金幣" draggable="false">`;
+  }
+  function shardIconHtml(cls = 'status-icon-img') {
+    return `<img class="ui-icon-img ${cls}" src="assets/talent-shard_harvest.png" alt="貓掌碎片" draggable="false">`;
   }
   function serviceIconHtml(file, alt = '') {
     return `<img class="ui-icon-img service-icon" src="assets/${file}" alt="${alt}" draggable="false">`;
@@ -274,6 +512,13 @@
     return hasExtraAsset(file)
       ? `<img class="${cls}" src="assets/${file}" alt="" draggable="false">`
       : fallbackEmoji;
+  }
+  function cleanUiDescHtml(html) {
+    if (!html) return '';
+    return String(html)
+      .replace(/✨/g, '<img class="ui-icon-img status-icon-img" src="assets/die-wild.png" alt="" draggable="false">')
+      .replace(/💰/g, coinHtml())
+      .replace(/💎/g, shardIconHtml());
   }
   function syncSystemUiIcons() {
     const setBtnPrefix = (id, file, fallback, label, cls = 'ui-icon-img') => {
@@ -417,8 +662,21 @@
     astral_devourer_dragon: 'assets/mon-astral_devourer_dragon.png'
   };
 
-  function meowneyImg(src, alt) {
-    return `<img class="meowney-sprite" src="${src}" alt="${alt || ''}" draggable="false">`;
+  // Verified per-sprite head-facing audit (all 7 cat-back sprites naturally face upper-right;
+  // only monsters naturally facing/aiming right flip horizontally when placed upper-right)
+  const MONSTER_FLIP_X = new Set([
+    'frost_wolf_hunter',
+    'goblin_king',
+    'mimic_chest',
+    'swamp_toad',
+    'shadow_assassin',
+    'fire_goblin',
+    'rock_golem'
+  ]);
+
+  function meowneyImg(src, alt, extraCls = '') {
+    const cls = extraCls ? `meowney-sprite ${extraCls}` : 'meowney-sprite';
+    return `<img class="${cls}" src="${src}" alt="${alt || ''}" draggable="false">`;
   }
 
   function getHeroSvg(classId = 'dauntless', backView = false) {
@@ -434,8 +692,9 @@
     return meowneyImg('assets/icon-camp-rest.png', '聖火營地');
   }
 
-  function getEnemySvg(spriteId) {
-    return meowneyImg(MEOWNEY_MON_ART[spriteId] || 'assets/mon-slime.png', '怪物');
+  function getEnemySvg(spriteId, applyFacingFlip = true) {
+    const flipCls = (applyFacingFlip && MONSTER_FLIP_X.has(spriteId)) ? 'monster-flip-x' : '';
+    return meowneyImg(MEOWNEY_MON_ART[spriteId] || 'assets/mon-slime.png', '怪物', flipCls);
   }
 
   function getArtifactSvg(id) {
@@ -679,9 +938,9 @@
     const modEl = document.getElementById('talentShardBalance');
     if (topEl) topEl.textContent = shards;
     if (selEl) selEl.textContent = shards;
-    if (modEl) modEl.textContent = `💎 ${shards} 貓掌碎片`;
+    if (modEl) modEl.innerHTML = `${shardIconHtml()} ${shards} 貓掌碎片`;
     const achBal = document.getElementById('achievementShardBalance');
-    if (achBal) achBal.textContent = `💎 ${shards} 貓掌碎片`;
+    if (achBal) achBal.innerHTML = `${shardIconHtml()} ${shards} 貓掌碎片`;
     const claimable = (typeof getClaimableAchievements === 'function') ? getClaimableAchievements().length : 0;
     document.querySelectorAll('.achievement-claim-badge').forEach(el => {
       el.textContent = claimable > 0 ? `（${claimable} 可領取）` : '';
@@ -806,20 +1065,21 @@
     const claimedCount = (meta.claimedAchievements || []).length;
     const rows = [];
     if (claimable.length) {
-      rows.push(`<li>🏆 有 <strong>${claimable.length} 個成就可領取</strong>（${claimable.map(a => `${a.icon}${a.name} +${a.reward}`).join('、')}）——去「貓貓成就」領貓掌碎片！</li>`);
+      rows.push(`<li>${extraOrEmoji('ui-btn-trophy.png', '', 'ui-icon-img status-icon-img')} 有 <strong>${claimable.length} 個成就可領取</strong>（${claimable.map(a => `${a.name} +${a.reward}`).join('、')}）——去「貓貓成就」領貓掌碎片！</li>`);
     }
     if (nextAch) {
-      rows.push(`<li>🎯 下一個成就【${nextAch.ach.icon} ${nextAch.ach.name}】：${nextAch.cur}/${nextAch.ach.target}，仲差 ${nextAch.remain}（獎勵 +${nextAch.ach.reward} 碎片）</li>`);
+      rows.push(`<li>${extraOrEmoji(`ach-${nextAch.ach.id}.png`, '', 'ui-icon-img status-icon-img')} 下一個成就【${nextAch.ach.name}】：${nextAch.cur}/${nextAch.ach.target}，仲差 ${nextAch.remain}（獎勵 +${nextAch.ach.reward} 碎片）</li>`);
     }
     if (nextTalent) {
+      const tIco = extraOrEmoji(`talent-${nextTalent.node.id}.png`, '', 'ui-icon-img status-icon-img');
       rows.push(nextTalent.shortBy > 0
-        ? `<li>✨ 下一個天賦【${nextTalent.node.icon} ${nextTalent.node.name}】需 ${nextTalent.cost} 碎片，仲差 ${nextTalent.shortBy}（現有 ${talentsState.shards}）</li>`
-        : `<li>✨ 碎片夠升天賦【${nextTalent.node.icon} ${nextTalent.node.name}】（${nextTalent.cost} 碎片）——去貓咖啡天賦樹升級！</li>`);
+        ? `<li>${tIco} 下一個天賦【${nextTalent.node.name}】需 ${nextTalent.cost} 碎片，仲差 ${nextTalent.shortBy}（現有 ${talentsState.shards}）</li>`
+        : `<li>${tIco} 碎片夠升天賦【${nextTalent.node.name}】（${nextTalent.cost} 碎片）——去貓咖啡天賦樹升級！</li>`);
     } else {
-      rows.push('<li>✨ 天賦樹已全部點滿，勁！</li>');
+      rows.push(`<li>${extraOrEmoji('ui-btn-talent.png', '', 'ui-icon-img status-icon-img')} 天賦樹已全部點滿，勁！</li>`);
     }
-    rows.push(`<li>📚 成就已領取 ${claimedCount}/${ACHIEVEMENTS.length} · 收集進度見圖鑑／成就頁</li>`);
-    return `<div class="meta-loop-box"><strong style="color:#FFF3B0;">🐾 局外養成進度（死咗都有進度）</strong>
+    rows.push(`<li>${extraOrEmoji('ui-btn-codex.png', '', 'ui-icon-img status-icon-img')} 成就已領取 ${claimedCount}/${ACHIEVEMENTS.length} · 收集進度見圖鑑／成就頁</li>`);
+    return `<div class="meta-loop-box"><strong class="service-title-row" style="color:#FFF3B0;">${extraOrEmoji('ui-btn-trophy.png', '', 'ui-icon-img status-icon-img')} 局外養成進度（死咗都有進度）</strong>
       <ul style="margin:2px 0 0; padding-left:18px; font-size:0.8rem; color:#E2E8F0; line-height:1.55;">${rows.join('')}</ul></div>`;
   }
   function renderAchievementModal() {
@@ -843,24 +1103,28 @@
       const card = document.createElement('div');
       card.className = 'achievement-card' + (claimable ? ' claimable' : '') + (claimed ? ' claimed' : '');
       card.innerHTML = `
-        <div class="achievement-head">
+        <div class="ach-medal-well">
           <span class="achievement-icon">${extraOrEmoji(`ach-${ach.id}.png`, ach.icon, 'ui-icon-img service-icon')}</span>
-          <div class="achievement-text">
-            <div class="achievement-name">${ach.name}</div>
-            <div class="achievement-desc">${ach.desc}</div>
-          </div>
-          <span class="achievement-reward">💎 +${ach.reward}</span>
         </div>
-        <div class="collection-row">
-          <span class="collection-bar"><span class="collection-fill" style="width:${pct}%"></span></span>
-          <span class="collection-num">${cur}/${ach.target}</span>
+        <div class="ach-parchment-body">
+          <div class="achievement-head">
+            <div class="achievement-text">
+              <div class="achievement-name">${ach.name}</div>
+              <div class="achievement-desc">${ach.desc}</div>
+            </div>
+            <span class="achievement-reward">${shardIconHtml()} +${ach.reward}</span>
+          </div>
+          <div class="collection-row">
+            <span class="collection-bar"><span class="collection-fill" style="width:${pct}%"></span></span>
+            <span class="collection-num">${cur}/${ach.target}</span>
+          </div>
         </div>`;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = claimable ? 'btn-gold achievement-claim-btn' : 'btn-chip achievement-claim-btn';
       btn.dataset.achievementId = ach.id;
       btn.disabled = !claimable;
-      btn.textContent = claimed ? '✓ 已領取' : (claimable ? `領取 +${ach.reward} 貓掌碎片` : `未完成（差 ${ach.target - cur}）`);
+      btn.textContent = claimed ? '✓ 已領取' : (claimable ? `領取 +${ach.reward} 碎片` : `進度 ${cur}/${ach.target}`);
       btn.addEventListener('click', () => {
         if (claimAchievement(ach.id)) {
           renderAchievementModal();
@@ -868,7 +1132,7 @@
           renderHudAndRelics();
         }
       });
-      card.appendChild(btn);
+      card.querySelector('.ach-parchment-body').appendChild(btn);
       grid.appendChild(card);
     });
   }
@@ -1120,7 +1384,7 @@
       const payload = { ...state, view: state.view === 'codex' ? state.returnViewFromCodex : state.view };
       localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
       const el = document.getElementById('hudSave');
-      if (el) el.textContent = '💾 已自動存檔';
+      if (el) el.textContent = '已自動存檔';
     } catch (_) {}
   }
   function clearRunSave() { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} }
@@ -1304,11 +1568,11 @@
       }
       if (state.phase === 'enemy') state.phase = 'player';
       if (state.pendingArtifactChoices && state.pendingArtifactChoices.length > 0) {
-        switchView('battle'); renderBattle(); openArtifactChoiceModal();
+        closeBattleIntroImmediate(); switchView('battle'); renderBattle(); openArtifactChoiceModal();
       } else if (state.phase === 'reward' && state.pendingReward) {
-        switchView('battle'); renderBattle(); openRewardModalFromPending();
+        closeBattleIntroImmediate(); switchView('battle'); renderBattle(); openRewardModalFromPending();
       } else if (state.view === 'battle' && state.phase === 'player') {
-        switchView('battle'); renderBattle(); setBanner('💾 已從自動存檔繼續戰鬥！');
+        closeBattleIntroImmediate(); switchView('battle'); renderBattle(); setBanner('已從自動存檔繼續戰鬥！');
       } else if (state.view === 'shop' && state.phase === 'shop') {
         renderShop(); switchView('shop');
       } else if (state.view === 'camp' && state.phase === 'camp') {
@@ -1359,6 +1623,9 @@
     syncBattleDisplayClasses();
     document.body.classList.toggle('in-select', isSelect);
     if (typeof hideEnemyCardTooltip === 'function') hideEnemyCardTooltip();
+    if (typeof hideStatusInspectPopover === 'function') hideStatusInspectPopover();
+    if (!isBattle && typeof cancelDiceRollAnim === 'function') cancelDiceRollAnim(false);
+    if (!isBattle && typeof closeBattleIntroImmediate === 'function') closeBattleIntroImmediate();
     ['viewSelect', 'viewDoors', 'viewBattle', 'viewEvent', 'viewShop', 'viewCamp', 'viewChest', 'viewCodex'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.remove('active');
@@ -1421,32 +1688,34 @@
         return `<span class="mini-card-pill" title="${cDef.condition.label}｜${cDef.getDesc(false).replace(/<[^>]+>/g, '')}">${cDef.name}</span>`;
       }).join('');
       const skillLines = cls.skills.map(sk =>
-        `<div class="class-skill-line"><img class="class-skill-icon" src="assets/skill-${cls.id}-${sk.id}.png" alt="${sk.name}"><div><span class="class-skill-name">${sk.name}</span><span class="class-skill-cd">CD ${sk.maxCd}</span>：${sk.desc}</div></div>`
+        `<div class="class-skill-line"><img class="class-skill-icon" src="assets/skill-${cls.id}-${sk.id}.png" alt="${sk.name}"><div><span class="class-skill-name">${sk.name}</span><span class="class-skill-cd">CD ${sk.maxCd}</span>：${cleanUiDescHtml(sk.desc)}</div></div>`
       ).join('');
       const baseDice = cls.baseDiceCount || 5;
       btn.innerHTML = `
-        <div class="class-top">
-          <div class="avatar-box" style="width:54px;height:54px;">${getHeroSvg(cls.id)}</div>
-          <div style="min-width:0;">
-            <div class="class-name">${cls.icon} ${cls.name}</div>
+        <div class="class-arch-stage">
+          <div class="class-scroll-badges">
+            <span class="class-hp-tag">HP ${cls.maxHp + hpBonus}${hpBonus > 0 ? `+${hpBonus}` : ''}</span>
+            <span class="class-dice-tag">${serviceIconHtml('icon-casino-dice.png').replace('service-icon','status-icon-img')} ${baseDice}骰</span>
+          </div>
+          <div class="class-hero-portrait">${getHeroSvg(cls.id)}</div>
+          <div class="class-title-plate">
+            <div class="class-name">${cls.name}</div>
             <div class="class-archetype">${cls.archetype}</div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
-              <span class="class-hp-tag" style="margin-top:0;">HP ${cls.maxHp + hpBonus}${hpBonus > 0 ? ` (+${hpBonus})` : ''}</span>
-              <span class="class-hp-tag" style="margin-top:0;color:#e0f2fe;background:#164e63;border-color:#38bdf8;display:inline-flex;align-items:center;gap:3px;">${serviceIconHtml('icon-casino-dice.png').replace('service-icon','status-icon-img')} ${baseDice} 骰</span>
-            </div>
           </div>
         </div>
-        <div class="class-passive-box"><strong style="color:#8c3d00;">★ 被動【${cls.passiveName}】：</strong>${cls.passiveDesc}</div>
-        <div class="class-skills-box">${skillLines}</div>
-        <div>
-          <div style="font-size:0.68rem;color:#5e4226;font-weight:800;margin-bottom:3px;">起手 4 張基礎白卡：</div>
-          <div class="class-deck-preview">${pills}</div>
+        <div class="class-parchment-panel">
+          <div class="class-passive-box"><strong class="class-passive-title">被動【${cls.passiveName}】</strong>${cleanUiDescHtml(cls.passiveDesc)}</div>
+          <div class="class-skills-box">${skillLines}</div>
+          <div class="class-deck-wrap">
+            <div class="class-deck-label">起手 4 白卡</div>
+            <div class="class-deck-preview">${pills}</div>
+          </div>
         </div>`;
-      btn.addEventListener('click', () => { state.selectedClassId = cls.id; sfx.playLock(true); renderClassSelect(); });
+      btn.addEventListener('click', () => { state.selectedClassId = cls.id; sfx.playLock(true); renderClassSelect(); const selEl = document.querySelector('#classGrid .class-card.selected'); if (selEl) ambientFx.burstClassAura(selEl); });
       grid.appendChild(btn);
     });
     const cur = CLASS_DB[state.selectedClassId];
-    const extraTxt = (hpBonus > 0 || goldBonus > 0) ? ` · 天賦加成 +${hpBonus}HP / +${goldBonus}💰` : '';
+    const extraTxt = (hpBonus > 0 || goldBonus > 0) ? ` · 天賦加成 +${hpBonus}HP / +${goldBonus} 金幣` : '';
     document.getElementById('selectedClassSummary').textContent = `已選定職業：【${cur.name}】（${cur.archetype}）${extraTxt}`;
   }
 
@@ -1626,16 +1895,17 @@
   function showMapNodePreview(node) {
     const box = document.getElementById('mapNodePreview');
     if (!box || !node) return;
+    const doorIco = (type) => `<img class="ui-icon-img status-icon-img" src="assets/door-${type}.png" alt="" draggable="false">`;
     const mysteryText = {
-      monster: { icon: '🔴', label: '紅角怪物門', desc: '門後潛伏著未知的地牢魔物，準備好你的骰組！' },
-      elite:   { icon: '😈', label: '尖刺精英門', desc: '強大精英守衛鎮守於此，勝利必得高階獎勵！' },
-      boss:    { icon: '💀', label: '龍翼首領大門', desc: '本大層的最終守關 Boss 就在門後，全力應戰！' },
-      event:   { icon: '🔮', label: '紫晶奇遇門', desc: '充滿未知變數的奧術奇遇或祭壇正等著你！' },
-      shop:    { icon: '🟡', label: '金木商店門', desc: '可購買卡牌、升級強化、鑲嵌符文或補給藥水。' },
-      chest:   { icon: '💎', label: '藍金寶箱門', desc: '開啟未知寶藏箱，有機會獲得貓咪寶物與金幣！' },
-      camp:    { icon: '🌿', label: '暖木營地門', desc: '生火休整恢復生命，或淨化詛咒與升級卡牌。' }
+      monster: { icon: doorIco('monster'), label: '紅角怪物門', desc: '門後潛伏著未知的地牢魔物，準備好你的骰組！' },
+      elite:   { icon: doorIco('elite'),   label: '尖刺精英門', desc: '強大精英守衛鎮守於此，勝利必得高階獎勵！' },
+      boss:    { icon: doorIco('boss'),    label: '龍翼首領大門', desc: '本大層的最終守關 Boss 就在門後，全力應戰！' },
+      event:   { icon: doorIco('event'),   label: '紫晶奇遇門', desc: '充滿未知變數的奧術奇遇或祭壇正等著你！' },
+      shop:    { icon: doorIco('shop'),    label: '金木商店門', desc: '可購買卡牌、升級強化、鑲嵌符文或補給藥水。' },
+      chest:   { icon: doorIco('chest'),   label: '藍金寶箱門', desc: '開啟未知寶藏箱，有機會獲得貓咪寶物與金幣！' },
+      camp:    { icon: doorIco('camp'),    label: '暖木營地門', desc: '生火休整恢復生命，或淨化詛咒與升級卡牌。' }
     };
-    const info = mysteryText[node.type] || { icon: '✦', label: '神秘之門', desc: '點擊大門讓貓貓勇者行過去探索！' };
+    const info = mysteryText[node.type] || { icon: doorIco('monster'), label: '神秘之門', desc: '點擊大門讓貓貓勇者行過去探索！' };
     box.innerHTML = `<span style="color:#fdecc8;font-size:0.78rem;font-weight:700;">${info.icon} <strong>${info.label}</strong> — ${info.desc}</span>`;
   }
 
@@ -1698,11 +1968,11 @@
     const hint = document.getElementById('mapNavHint');
     if (!hint) return;
     if (availCount === 1) {
-      hint.textContent = '💀 Boss 大門：撳發光嘅骷髏門就直接開戰！';
+      hint.innerHTML = `${extraOrEmoji('door-boss.png', '', 'ui-icon-img status-icon-img')} Boss 大門：撳發光嘅首領門就直接開戰！`;
     } else if (state.navMode === 'direct') {
-      hint.textContent = '🚪 面前嘅發光門就係出口，撳一道門入去下一間房。想用毛線球彈珠揀路，撳「🧶 開彈珠選路」。';
+      hint.innerHTML = `${extraOrEmoji('door-monster.png', '', 'ui-icon-img status-icon-img')} 面前嘅發光門就係出口，撳一道門入去下一間房。想用毛線球彈珠揀路，撳「${extraOrEmoji('ui-btn-plinko.png', '', 'ui-icon-img status-icon-img')} 開彈珠選路」。`;
     } else {
-      hint.textContent = '🧶 彈珠選路已開：發射毛線球決定行邊道門（撳門只係預覽）。想自己揀，撳「🚪 返直接選路」。';
+      hint.innerHTML = `${extraOrEmoji('ui-btn-plinko.png', '', 'ui-icon-img status-icon-img')} 彈珠選路已開：發射毛線球決定行邊道門（撳門只係預覽）。想自己揀，撳「${extraOrEmoji('ui-btn-reset.png', '', 'ui-icon-img status-icon-img')} 返直接選路」。`;
     }
   }
 
@@ -1717,8 +1987,8 @@
     const modeBtn = document.getElementById('btnToggleNavMode');
     if (modeBtn) {
       modeBtn.innerHTML = plinkoMode
-        ? `${extraOrEmoji('ui-btn-reset.png', '🚪', 'ui-icon-img')} 返直接選路`
-        : `${extraOrEmoji('ui-btn-plinko.png', '🧶', 'ui-icon-img')} 開彈珠選路`;
+        ? `${extraOrEmoji('ui-btn-reset.png', '', 'ui-icon-img')} 返直接選路`
+        : `${extraOrEmoji('ui-btn-plinko.png', '', 'ui-icon-img')} 開彈珠選路`;
       modeBtn.classList.toggle('direct-mode', !plinkoMode);
       modeBtn.setAttribute('aria-pressed', plinkoMode ? 'true' : 'false');
     }
@@ -1732,11 +2002,11 @@
     document.getElementById('doorsTitle').textContent = `揀一道門 · ${actNames[state.act]}`;
     document.getElementById('doorsSub').textContent = state.mapRow < 0
       ? (state.act > 1
-        ? `🌈 已穿過 Boss 大門，嚟到新區域「${actNames[state.act]}」——撳發光嘅門出發！`
+        ? `已穿過 Boss 大門，嚟到新區域「${actNames[state.act]}」——撳發光嘅門出發！`
         : '撳發光嘅門就直接出發，前往第 1 步！')
       : `目前位於第 ${stepDisplay}/${MAP_ROWS} 步 · 共 3 大層，每層 7 步通往守關 Boss 大門！`;
 
-    // Top progress track: ● normal row, ◆ row with an elite, 💀 boss row,
+    // Top progress track: ● normal row, ◆ row with an elite, Boss icon,
     // then the gate to the next region (or the final crown).
     const track = document.getElementById('floorTrack');
     track.innerHTML = '';
@@ -1749,7 +2019,11 @@
       const done = s <= state.mapRow;
       const now = s === state.mapRow + 1;
       div.className = `track-step track-${kind}` + (done ? ' done' : (now ? ' now' : ''));
-      div.textContent = isBossRow ? '💀' : (hasElite ? '◆' : '●');
+      if (isBossRow) {
+        div.innerHTML = '<img class="track-step-icon" src="assets/door-boss.png" alt="Boss" draggable="false">';
+      } else {
+        div.textContent = hasElite ? '◆' : '●';
+      }
       div.title = `第 ${s + 1} 步：${isBossRow ? 'Boss' : (hasElite ? '有精英怪' : '普通')}${done ? '（已通過）' : (now ? '（下一站）' : '')}`;
       div.setAttribute('aria-label', div.title);
       track.appendChild(div);
@@ -1761,13 +2035,15 @@
     }
     const gate = document.createElement('div');
     gate.className = 'track-step track-gate';
-    gate.textContent = state.act < TOTAL_ACTS ? '🌈' : '🏆';
+    gate.innerHTML = state.act < TOTAL_ACTS
+      ? '<img class="track-step-icon" src="assets/door-event.png" alt="新區域" draggable="false">'
+      : '<img class="track-step-icon" src="assets/ui-btn-trophy.png" alt="通關" draggable="false">';
     gate.title = state.act < TOTAL_ACTS ? '打贏 Boss 後開啟新區域大門' : '打贏最終 Boss 通關';
     gate.setAttribute('aria-label', gate.title);
     track.appendChild(gate);
     const legend = document.createElement('span');
     legend.className = 'track-legend';
-    legend.textContent = '● 普通　◆ 精英　💀 Boss';
+    legend.innerHTML = '● 普通　◆ 精英　<img class="ui-icon-img status-icon-img" src="assets/door-boss.png" alt="" draggable="false"> Boss';
     track.appendChild(legend);
 
     const availNodes = getAvailableNextNodes();
@@ -1785,7 +2061,7 @@
         gateSign.className = 'region-gate-sign';
         scene.appendChild(gateSign);
       }
-      gateSign.textContent = '🌈 新區域大門 · 第 ' + state.act + ' 大層 🌈';
+      gateSign.textContent = '新區域大門 · 第 ' + state.act + ' 大層';
       gateSign.style.display = '';
     } else if (gateSign) gateSign.style.display = 'none';
     const heroEl = document.getElementById('roomHero');
@@ -1861,7 +2137,7 @@
         if (availNodes.length === 1 || state.navMode === 'direct') {
           walkHeroToDoorAndEnter(btn, node, slotCls);
         } else {
-          const msg = '🧶 目前為「彈珠選路」模式：請點下方「發射」讓彈珠決定路線，或點右上「🚪 返直接選路」手動進門。';
+          const msg = '目前為「彈珠選路」模式：請點下方「發射」讓彈珠決定路線，或點右上「返直接選路」手動進門。';
           const pStatus = document.getElementById('plinkoStatus');
           if (pStatus) pStatus.textContent = msg;
           const previewEl = document.getElementById('mapNodePreview');
@@ -1887,9 +2163,9 @@
       const cAmt = hasRelic('magnet_slime_core') ? 4 : 2;
       legendEl.innerHTML = `
         <span><i class="leg-dot peg-norm"></i>普通釘</span>
-        <span><i class="leg-dot peg-coin"></i>金幣釘 +${cAmt}💰 (×${3 + bless})</span>
-        <span><i class="leg-dot peg-heal"></i>治癒釘 +${cAmt}❤️ (×${2 + bless})</span>
-        ${hasRelic('charged_peg_array') ? '<span><i class="leg-dot peg-armor"></i>護甲釘 +3甲 (×4)</span>' : ''}
+        <span><i class="leg-dot peg-coin"></i>金幣釘 +${cAmt} ${coinHtml()} (×${3 + bless})</span>
+        <span><i class="leg-dot peg-heal"></i>治癒釘 +${cAmt} ${extraOrEmoji('icon-heal-bandage.png', '', 'ui-icon-img status-icon-img')} (×${2 + bless})</span>
+        ${hasRelic('charged_peg_array') ? `<span><i class="leg-dot peg-armor"></i>護甲釘 +3 ${extraOrEmoji('ui-shield.png', '', 'ui-icon-img status-icon-img')} (×4)</span>` : ''}
       `;
     }
 
@@ -1974,11 +2250,11 @@
     }
     const ballUnlockHtml = (rInfo.unlockedBallId && PLINKO_BALLS[rInfo.unlockedBallId])
       ? `<div style="padding:8px 12px;border-radius:10px;background:rgba(0,240,255,0.12);border:1px solid ${PLINKO_BALLS[rInfo.unlockedBallId].color};color:#FFF3B0;font-size:0.84rem;font-weight:800;max-width:380px;width:100%;">
-          ${PLINKO_BALLS[rInfo.unlockedBallId].icon} 解鎖特殊彈珠【${PLINKO_BALLS[rInfo.unlockedBallId].name}】！可於地圖彈珠台切換使用！
+          ${extraOrEmoji(`ball-${rInfo.unlockedBallId}.png`, '', 'ui-icon-img plinko-ball-img')} 解鎖特殊彈珠【${PLINKO_BALLS[rInfo.unlockedBallId].name}】！可於地圖彈珠台切換使用！
         </div>`
       : '';
     box.innerHTML = `
-      <div style="font-size:1.15rem;font-weight:900;color:#FFB800;">💰 獲得 +${rInfo.goldGain} 金幣！</div>
+      <div style="font-size:1.15rem;font-weight:900;color:#FFB800;">${coinHtml()} 獲得 +${rInfo.goldGain} 金幣！</div>
       ${relicHtml}
       ${ballUnlockHtml}
     `;
@@ -2124,14 +2400,14 @@
         const bossNode = choices[0];
         overlay.classList.add('active');
         overlay.innerHTML = `
-          <div style="font-size:2rem;">💀</div>
+          <div><img src="assets/door-boss.png" alt="Boss" style="width:44px;height:44px;object-fit:contain;" draggable="false"></div>
           <div style="font-weight:900;font-size:1.05rem;color:#FFF3B0;">單行直通決戰：${bossNode.title}</div>
           <div style="font-size:0.8rem;color:#CBD5F5;">僅餘單一通道前往本層守關 Boss，無需彈珠選路！</div>
-          <button type="button" class="btn-gold" id="btnDirectBossEnter">⚔️ 立即迎戰守關 Boss ➔</button>
+          <button type="button" class="btn-gold" id="btnDirectBossEnter">${extraOrEmoji('ui-btn-combat.png', '', 'ui-icon-img status-icon-img')} 立即迎戰守關 Boss ›</button>
         `;
         document.getElementById('btnDirectBossEnter').addEventListener('click', () => enterMapNode(bossNode));
         launchBtn.disabled = true;
-        launchBtn.textContent = '💀 撳上方按鈕或 Boss 大門開戰';
+        launchBtn.innerHTML = `${extraOrEmoji('door-boss.png', '', 'ui-icon-img status-icon-img')} 撳上方按鈕或 Boss 大門開戰`;
         statusEl.textContent = '已抵達最終路口，準備迎戰守關 Boss！';
         return;
       }
@@ -2139,26 +2415,27 @@
       if (state.navMode === 'direct') {
         overlay.classList.add('active');
         overlay.innerHTML = `
-          <div style="font-size:2rem;">👆</div>
+          <div><img src="assets/door-monster.png" alt="" style="width:40px;height:40px;object-fit:contain;" draggable="false"></div>
           <div style="font-weight:900;font-size:1rem;color:#00F0FF;">已切換為「直接點選模式」</div>
-          <div style="font-size:0.82rem;color:#CBD5F5;">請直接撳面前發光嘅 Boss 大門前進！</div>
+          <div style="font-size:0.82rem;color:#CBD5F5;">請直接撳面前發光嘅大門前進！</div>
         `;
         launchBtn.disabled = true;
-        launchBtn.textContent = '🚪 請直接撳發光嘅門';
+        launchBtn.textContent = '請直接撳發光嘅門';
         statusEl.textContent = '直接點選模式：撳面前一道發光門即可進入。';
         return;
       }
 
       const bDef = getActiveBallDef();
+      const bIconHtml = extraOrEmoji(`ball-${bDef.id}.png`, '', 'ui-icon-img plinko-ball-img');
       overlay.classList.remove('active');
       overlay.innerHTML = '';
       launchBtn.disabled = running || settlingIdx >= 0;
-      launchBtn.textContent = running ? `${bDef.icon} 彈珠墜落選路中...` : `${bDef.icon} 發射【${bDef.name}】！`;
+      launchBtn.innerHTML = running ? `${bIconHtml} 彈珠墜落選路中...` : `${bIconHtml} 發射【${bDef.name}】！`;
       if (!running && settlingIdx < 0) {
         const extras = [];
-        if (hasRelic('charged_peg_array') || (state.pendingPlinkoBlock || 0) > 0) extras.push(`🛡️ 充能護甲：+${state.pendingPlinkoBlock || 0}`);
-        if (hasRelic('lucky_prism_mirror')) extras.push(`🔮 折射鏡：${(state.plinkoNormalHits || 0) % 8}/8 釘`);
-        statusEl.textContent = `${bDef.icon} ${bDef.name}：${bDef.desc}` + (extras.length ? ` （${extras.join(' ｜ ')}）` : '');
+        if (hasRelic('charged_peg_array') || (state.pendingPlinkoBlock || 0) > 0) extras.push(`${extraOrEmoji('ui-shield.png', '', 'ui-icon-img status-icon-img')} 充能護甲：+${state.pendingPlinkoBlock || 0}`);
+        if (hasRelic('lucky_prism_mirror')) extras.push(`${extraOrEmoji('icon-rune-crystal.png', '', 'ui-icon-img status-icon-img')} 折射鏡：${(state.plinkoNormalHits || 0) % 8}/8 釘`);
+        statusEl.innerHTML = `${bIconHtml} ${bDef.name}：${bDef.desc}` + (extras.length ? ` （${extras.join(' ｜ ')}）` : '');
       }
     }
 
@@ -2794,21 +3071,65 @@
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
+        if (p.kind === 'wind') {
+          p.phase = (p.phase || 0) + 0.25;
+          p.vx += Math.cos(p.phase) * 0.22;
+          p.vy += Math.sin(p.phase) * 0.14 - 0.08;
+        } else if (p.kind === 'fire') {
+          p.vy -= 0.16;
+        } else if (p.kind === 'ice') {
+          p.vy += 0.05;
+        } else if (p.kind === 'earth') {
+          p.vy += 0.24;
+        } else if (p.kind === 'dark') {
+          p.phase = (p.phase || 0) + 0.18;
+          p.vx += Math.sin(p.phase) * 0.18;
+          p.vy -= 0.06;
+        }
         p.x += p.vx;
         p.y += p.vy;
         p.vx *= 0.94;
         p.vy *= 0.94;
-        p.life -= 0.045;
+        p.life -= (p.decay || 0.045);
         if (p.life <= 0) { particles.splice(i, 1); continue; }
+        const rad = Math.max(0.8, p.r * p.life);
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = p.life;
         ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 10;
+        ctx.globalAlpha = p.life * 0.28;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, rad * 2.2, 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalAlpha = p.life;
+        if (p.shape === 'diamond') {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-rad, -rad, rad * 2, rad * 2);
+        } else if (p.shape === 'star') {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - rad * 1.9);
+          ctx.lineTo(p.x + rad * 0.45, p.y - rad * 0.45);
+          ctx.lineTo(p.x + rad * 1.9, p.y);
+          ctx.lineTo(p.x + rad * 0.45, p.y + rad * 0.45);
+          ctx.lineTo(p.x, p.y + rad * 1.9);
+          ctx.lineTo(p.x - rad * 0.45, p.y + rad * 0.45);
+          ctx.lineTo(p.x - rad * 1.9, p.y);
+          ctx.lineTo(p.x - rad * 0.45, p.y - rad * 0.45);
+          ctx.closePath();
+          ctx.fill();
+        } else if (p.shape === 'streak') {
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = Math.max(1.2, rad * 0.9);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.vx * 3.2, p.y - p.vy * 3.2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -2877,7 +3198,43 @@
       ensureLoop();
     }
 
-    return { burst };
+    const ELEM_FX = {
+      fire:    { colors: ['#ff4d00', '#ff9e00', '#fff3b0'], shape: 'circle',  count: 20, ring: '#ff6b00' },
+      ice:     { colors: ['#00f0ff', '#bae6fd', '#ffffff'], shape: 'diamond', count: 18, ring: '#38bdf8' },
+      wind:    { colors: ['#00ff9d', '#6ee7b7', '#d1fae5'], shape: 'streak',  count: 18, ring: '#34d399' },
+      earth:   { colors: ['#ffb800', '#d97706', '#fef08a'], shape: 'diamond', count: 18, ring: '#f59e0b' },
+      light:   { colors: ['#fff3b0', '#ffd84d', '#ffffff'], shape: 'star',    count: 16, ring: '#fde047' },
+      dark:    { colors: ['#b026ff', '#e879f9', '#7c3aed'], shape: 'circle',  count: 20, ring: '#c084fc' },
+      neutral: { colors: ['#ffd84d', '#f8fafc', '#38bdf8'], shape: 'circle',  count: 14, ring: '#ffd84d' }
+    };
+
+    function elementCast(elKey, targetId) {
+      const cfg = ELEM_FX[elKey] || ELEM_FX.neutral;
+      const { x, y } = getTargetCoords(targetId || 'enemyCard');
+      rings.push({ x, y, r0: 10, r1: 52, color: cfg.ring, t: 0 });
+      const cap = 56;
+      for (let i = 0; i < cfg.count; i++) {
+        if (particles.length >= cap) particles.shift();
+        const a = Math.random() * Math.PI * 2;
+        const spd = 1.8 + Math.random() * 4.6;
+        particles.push({
+          x: x + (Math.random() - 0.5) * 16,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - (elKey === 'fire' ? 1.4 : (elKey === 'earth' ? 2.2 : 0.4)),
+          r: 2.2 + Math.random() * 2.8,
+          color: cfg.colors[i % cfg.colors.length],
+          kind: elKey || 'neutral',
+          shape: cfg.shape,
+          phase: Math.random() * Math.PI * 2,
+          decay: 0.032 + Math.random() * 0.02,
+          life: 1
+        });
+      }
+      ensureLoop();
+    }
+
+    return { burst, elementCast };
   })();
 
   function spawnShockwave(targetCardId, color) {
@@ -3043,7 +3400,293 @@
     });
 
     switchView('battle');
+    renderBattle();
+    renderHudAndRelics();
+    openBattleIntro(monster);
+  }
+
+  /* =========================================================
+     V11 PRE-BATTLE FULL-SCREEN INTRO, TAP-TO-INSPECT POPUPS & SEQUENTIAL DICE ROLL
+     ========================================================= */
+  let pendingBattleIntroStart = false;
+
+  function closeBattleIntroImmediate() {
+    pendingBattleIntroStart = false;
+    const ov = document.getElementById('battleIntroOverlay');
+    if (ov) {
+      ov.classList.remove('open');
+      ov.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function openBattleIntro(monster) {
+    const ov = document.getElementById('battleIntroOverlay');
+    const e = state.enemy;
+    if (!ov || !e) {
+      beginPlayerTurn(true);
+      return;
+    }
+    pendingBattleIntroStart = true;
+    const tierEl = document.getElementById('battleIntroTier');
+    const avEl = document.getElementById('battleIntroAvatar');
+    const nameEl = document.getElementById('battleIntroName');
+    const weakEl = document.getElementById('battleIntroWeakness');
+    const pNameEl = document.getElementById('battleIntroPassiveName');
+    const pDescEl = document.getElementById('battleIntroPassiveDesc');
+    const intentsEl = document.getElementById('battleIntroIntents');
+
+    const tierLabel = e.isBoss ? '首領決戰' : (e.isElite ? '菁英強敵' : '遭遇戰');
+    if (tierEl) tierEl.textContent = `第 ${state.act} 層 · 第 ${Math.max(1, state.mapRow + 1)} 步 · ${tierLabel}`;
+    if (avEl) avEl.innerHTML = getEnemySvg(e.sprite, true);
+    if (nameEl) nameEl.textContent = e.name;
+    const weak = ELEMENTS[e.weakness];
+    const critMultStr = (1.5 + getTalentLevel('elem_resonance') * 0.1).toFixed(1);
+    if (weakEl && weak) {
+      weakEl.innerHTML = `<span>弱點</span>${getElementSvg(e.weakness, 'inline-rune')}<strong>${weak.name} ×${critMultStr}</strong>`;
+    }
+    if (pNameEl) pNameEl.textContent = e.passiveName || '無特殊被動';
+    if (pDescEl) pDescEl.textContent = e.passiveDesc || '本敵人無額外被動效果。';
+    if (intentsEl) {
+      intentsEl.innerHTML = (e.hand || []).slice(0, 4).map(slot => {
+        const card = CARD_DB[slot.id];
+        if (!card) return '';
+        return `<div class="intro-intent-chip" data-theme="${card.theme || 'neutral'}">
+          <div class="intro-intent-top">
+            <span class="intro-intent-name">${card.name}</span>
+            <span class="intro-intent-cond">${renderConditionHtml(card.condition)}</span>
+          </div>
+          <div class="intro-intent-desc">${cleanUiDescHtml(card.getDesc(false))}</div>
+        </div>`;
+      }).join('');
+    }
+    ov.classList.add('open');
+    ov.setAttribute('aria-hidden', 'false');
+    sfx.playUtility();
+  }
+
+  function dismissBattleIntroAndStart() {
+    if (!pendingBattleIntroStart) return;
+    closeBattleIntroImmediate();
     beginPlayerTurn(true);
+  }
+
+  function openMonsterInspectModal() {
+    const e = state.enemy;
+    if (!e || state.view !== 'battle') return;
+    hideStatusInspectPopover();
+    const weak = ELEMENTS[e.weakness];
+    const critMultStr = (1.5 + getTalentLevel('elem_resonance') * 0.1).toFixed(1);
+    const tierLabel = e.isBoss ? '首領 Boss' : (e.isElite ? '菁英怪' : '普通怪');
+    const intentsHtml = (e.hand || []).map(slot => {
+      const card = CARD_DB[slot.id];
+      if (!card) return '';
+      const flags = [];
+      if (slot.burning) flags.push('灼燒');
+      if (slot.silenced) flags.push('沉默');
+      if (slot.overloaded) flags.push('過載');
+      return `<div class="monster-inspect-card" data-theme="${card.theme || 'neutral'}">
+        <div class="monster-inspect-card-head">
+          <strong>${card.name}${flags.length ? ` <small>(${flags.join('/')})</small>` : ''}</strong>
+          <span class="monster-inspect-cond">${renderConditionHtml(card.condition)}</span>
+        </div>
+        <div class="monster-inspect-card-desc">${cleanUiDescHtml(card.getDesc(false))}</div>
+      </div>`;
+    }).join('');
+    openInfoModal(
+      `${e.name}（${tierLabel}）`,
+      `<div class="monster-inspect-wrap">
+        <div class="monster-inspect-header">
+          <div class="monster-inspect-avatar">${getEnemySvg(e.sprite, true)}</div>
+          <div class="monster-inspect-meta">
+            <div class="monster-inspect-stat">HP：<strong>${e.hp} / ${e.maxHp}</strong>${e.block > 0 ? ` · 護盾 <strong>${e.block}</strong>` : ''}</div>
+            <div class="monster-inspect-weak">弱點：${getElementSvg(e.weakness, 'inline-rune')} <strong>${weak ? weak.name : ''} ×${critMultStr}</strong></div>
+            <div class="monster-inspect-passive">
+              <div class="monster-inspect-passive-title">被動：${e.passiveName}</div>
+              <div class="monster-inspect-passive-desc">${e.passiveDesc}</div>
+            </div>
+          </div>
+        </div>
+        <div class="monster-inspect-intents-title">敵方招式組（回合湊齊骰面即點亮打出）</div>
+        <div class="monster-inspect-intents">${intentsHtml}</div>
+      </div>`
+    );
+  }
+
+  function buildStatusIconPillHtml({ icon, count, tone = 'status-double', title, desc }) {
+    const safeTitle = escapeHtmlText(title || '');
+    const safeVal = escapeHtmlText(String(count));
+    const safeDesc = escapeHtmlText(desc || '');
+    const safeIcon = escapeHtmlText(icon || 'ui-shield.png');
+    return `<button type="button" class="status-icon-pill ${tone}" data-st-title="${safeTitle}" data-st-val="${safeVal}" data-st-desc="${safeDesc}" data-st-icon="${safeIcon}" aria-label="${safeTitle} ${safeVal}">
+      <img src="assets/${safeIcon}" alt="" draggable="false">
+      <span class="status-icon-count">${safeVal}</span>
+    </button>`;
+  }
+
+  function hideStatusInspectPopover() {
+    const pop = document.getElementById('statusInspectPopover');
+    if (pop) {
+      pop.classList.remove('open');
+      pop.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function showStatusInspectPopover(anchorEl) {
+    const pop = document.getElementById('statusInspectPopover');
+    if (!pop || !anchorEl) return;
+    const title = anchorEl.dataset.stTitle || '狀態';
+    const val = anchorEl.dataset.stVal || '';
+    const desc = anchorEl.dataset.stDesc || '';
+    const icon = anchorEl.dataset.stIcon || 'ui-shield.png';
+    pop.innerHTML = `
+      <div class="status-pop-head">
+        <img src="assets/${icon}" alt="" draggable="false">
+        <span class="status-pop-title">${escapeHtmlText(title)}</span>
+        <span class="status-pop-val">${escapeHtmlText(val)}</span>
+      </div>
+      <div class="status-pop-desc">${escapeHtmlText(desc)}</div>
+    `;
+    pop.classList.add('open');
+    pop.setAttribute('aria-hidden', 'false');
+    const host = document.getElementById('viewBattle');
+    const hostRect = host ? host.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    const rect = anchorEl.getBoundingClientRect();
+    const popW = Math.min(230, hostRect.width - 20);
+    pop.style.width = `${popW}px`;
+    const popH = pop.offsetHeight || 74;
+    let left = (rect.left - hostRect.left) + rect.width / 2 - popW / 2;
+    left = Math.max(8, Math.min(hostRect.width - popW - 8, left));
+    let top = (rect.top - hostRect.top) - popH - 8;
+    if (top < 8) top = (rect.bottom - hostRect.top) + 8;
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+    sfx.playLock(true);
+  }
+
+  // Sequential Bouncing & Tumbling Dice Roll Sequencer
+  // Locked & frozen dice stay completely motionless; unlocked dice hop/tumble inside trough and stop one-by-one with element glow.
+  let diceRollAnimTimers = [];
+  let diceRollCycleTimer = null;
+  const DIE_GLOW_MAP = {
+    fire: '#ff6b2b',
+    ice: '#38bdf8',
+    wind: '#34d399',
+    earth: '#f59e0b',
+    light: '#fde047',
+    dark: '#c084fc',
+    wild: '#fbbf24'
+  };
+
+  function playDieSettleClick(stepIdx) {
+    if (!sfx || !sfx.enabled) return;
+    try {
+      const ctx = sfx.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const baseFreq = 260 + stepIdx * 42;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.055);
+      gain.gain.setValueAtTime(0.065, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    } catch (_) {}
+  }
+
+  function cancelDiceRollAnim(snapVisual = true) {
+    diceRollAnimTimers.forEach(t => clearTimeout(t));
+    diceRollAnimTimers = [];
+    if (diceRollCycleTimer) {
+      clearInterval(diceRollCycleTimer);
+      diceRollCycleTimer = null;
+    }
+    if (Array.isArray(state.playerDice)) {
+      state.playerDice.forEach(d => { d.rolling = false; d.justLanded = false; });
+    }
+    if (snapVisual && state.view === 'battle') {
+      renderDice();
+    }
+  }
+
+  function triggerPlayerDiceRollAnim(targetUids) {
+    cancelDiceRollAnim(false);
+    const uidSet = new Set(targetUids || []);
+    const orderedTargets = state.playerDice.filter(d => uidSet.has(d.uid) && !d.locked && !d.frozen);
+    if (!orderedTargets.length) {
+      renderDice();
+      return;
+    }
+    orderedTargets.forEach((d, idx) => {
+      d.rolling = true;
+      d.justLanded = false;
+      d.rollOrder = idx;
+    });
+    renderDice();
+
+    // Rapidly cycle preview faces ONLY on unlocked rolling dice (locked dice never move)
+    diceRollCycleTimer = setInterval(() => {
+      const tray = document.getElementById('diceTray');
+      if (!tray) return;
+      orderedTargets.forEach(d => {
+        if (!d.rolling) return;
+        const btn = tray.querySelector(`.die-btn[data-die-uid="${d.uid}"]`);
+        if (!btn) return;
+        const img = btn.querySelector('.die-img');
+        if (!img) return;
+        const rndEl = DIE_FACES[Math.floor(Math.random() * DIE_FACES.length)];
+        img.src = `assets/die-${rndEl}.png`;
+      });
+    }, waitMs(56));
+
+    // Stop each unlocked die sequentially from left to right with landing bounce + element light-up
+    let lastLandMs = 0;
+    orderedTargets.forEach((die, seqIdx) => {
+      const landMs = waitMs(230 + seqIdx * 125);
+      lastLandMs = Math.max(lastLandMs, landMs);
+      const tLand = setTimeout(() => {
+        die.rolling = false;
+        die.justLanded = true;
+        const tray = document.getElementById('diceTray');
+        const btn = tray ? tray.querySelector(`.die-btn[data-die-uid="${die.uid}"]`) : null;
+        if (btn) {
+          btn.classList.remove('rolling', 'rolling-bounce');
+          btn.dataset.element = die.element;
+          btn.style.setProperty('--die-glow', DIE_GLOW_MAP[die.element] || '#ffd84d');
+          const img = btn.querySelector('.die-img');
+          if (img) {
+            const dieKey = VALID_DICE_ELS.has(die.element) ? die.element : 'wild';
+            img.src = `assets/die-${dieKey}.png`;
+          }
+          void btn.offsetWidth;
+          btn.classList.add('die-landed', 'die-elem-lit');
+        }
+        playDieSettleClick(seqIdx);
+
+        const tClear = setTimeout(() => {
+          die.justLanded = false;
+          const b2 = document.querySelector(`#diceTray .die-btn[data-die-uid="${die.uid}"]`);
+          if (b2) b2.classList.remove('die-landed');
+        }, waitMs(460));
+        diceRollAnimTimers.push(tClear);
+      }, landMs);
+      diceRollAnimTimers.push(tLand);
+    });
+
+    const tFinish = setTimeout(() => {
+      if (diceRollCycleTimer) {
+        clearInterval(diceRollCycleTimer);
+        diceRollCycleTimer = null;
+      }
+      if (state.view === 'battle') {
+        renderHand();
+      }
+    }, lastLandMs + waitMs(35));
+    diceRollAnimTimers.push(tFinish);
   }
 
   function getDeckMostFrequentElement() {
@@ -3799,12 +4442,13 @@
           : [];
         if (!state.enemy.hasRolledOnce || !pTargets.length || !eTargets.length) {
           const rerollPool = state.playerDice.filter(d => !d.frozen && !d.locked);
-          rerollPool.forEach(d => { d.element = rollSingleElement(); d.rolling = true; });
+          rerollPool.forEach(d => { d.element = rollSingleElement(); });
           this.gainBlock('player', fallbackBlock);
           sfx.playDiceRoll();
           checkPairAmuletOnRoll();
-          spawnFloat('playerFloat', `🌬️ 逆轉重擲全骰＋${fallbackBlock}甲`, '#00FF9D', true);
-          setTimeout(() => { state.playerDice.forEach(d => { d.rolling = false; }); renderBattle(); }, 360);
+          spawnFloat('playerFloat', `逆轉重擲全骰＋${fallbackBlock}甲`, '#00FF9D', true);
+          renderBattle();
+          triggerPlayerDiceRollAnim(rerollPool.map(d => d.uid));
           return;
         }
         const count = Math.min(pTargets.length, eTargets.length);
@@ -3939,8 +4583,8 @@
       }
     });
     state.playerDice.forEach(d => {
-      d.frozen = d.frozenNext; d.frozenNext = false; d.locked = false;
-      if (!d.frozen) { d.element = rollSingleElement(); d.rolling = true; }
+      d.frozen = d.frozenNext; d.frozenNext = false; d.locked = false; d.rolling = false; d.justLanded = false;
+      if (!d.frozen) { d.element = rollSingleElement(); }
     });
 
     if (state.classId === 'dauntless') {
@@ -4021,7 +4665,8 @@
     document.getElementById('enemyDiceState').textContent = '待機中';
     renderBattle();
     saveGameToStorage();
-    setTimeout(() => { state.playerDice.forEach(d => { d.rolling = false; }); renderDice(); }, 420);
+    const rolledUids = state.playerDice.filter(d => !d.frozen && !d.locked).map(d => d.uid);
+    triggerPlayerDiceRollAnim(rolledUids);
   }
 
   function acquirePotion(potionId) {
@@ -4043,7 +4688,7 @@
       if (state.phase !== 'player') {
         sfx.playNope();
         if (state.view === 'battle') setBanner('請於玩家回合內使用【💥爆裂煉金劑】！');
-        else openInfoModal('💥 爆裂煉金劑', '<p class="modal-sub">請於戰鬥中的自己回合點擊貓草藥水欄使用，對敵人造成 16 點無視護甲爆發傷並灼燒 1 張牌！</p>');
+        else openInfoModal('爆裂煉金劑', '<p class="modal-sub">請於戰鬥中的自己回合點擊貓草藥水欄使用，對敵人造成 16 點無視護甲爆發傷並灼燒 1 張牌！</p>');
         return;
       }
       state.potions.splice(idx, 1);
@@ -4062,7 +4707,7 @@
       if (state.phase !== 'player') {
         sfx.playNope();
         if (state.view === 'battle') setBanner('請於玩家回合內使用【❄️急凍凝膠瓶】！');
-        else openInfoModal('❄️ 急凍凝膠瓶', '<p class="modal-sub">請於戰鬥中的自己回合點擊貓草藥水欄使用，冰凍敵方 2 粒骰子並獲得 8 點護盾！</p>');
+        else openInfoModal('急凍凝膠瓶', '<p class="modal-sub">請於戰鬥中的自己回合點擊貓草藥水欄使用，冰凍敵方 2 粒骰子並獲得 8 點護盾！</p>');
         return;
       }
       state.potions.splice(idx, 1);
@@ -4104,7 +4749,7 @@
       if (state.phase !== 'player') {
         sfx.playNope();
         if (state.view === 'battle') setBanner('請於玩家回合內使用【🌟萬能星塵瓶】！');
-        else openInfoModal('🌟 萬能星塵瓶', '<p class="modal-sub">請於戰鬥中的自己回合點擊貓草藥水欄使用，即可即時將 1 粒普通骰子轉化為【✨ 萬能骰】！</p>');
+        else openInfoModal('萬能星塵瓶', '<p class="modal-sub">請於戰鬥中的自己回合點擊貓草藥水欄使用，即可即時將 1 粒普通骰子轉化為【萬能骰】！</p>');
         return;
       }
       const candidates = state.playerDice.filter(d => !d.frozen && d.element !== 'wild');
@@ -4162,6 +4807,7 @@
       return;
     }
 
+    cancelDiceRollAnim(false);
     die.locked = !die.locked;
     sfx.playLock(die.locked);
     renderDice();
@@ -4170,6 +4816,7 @@
 
   function rerollPlayerDice() {
     if (state.phase !== 'player' || state.rerollsLeft <= 0) return;
+    hideStatusInspectPopover();
     state.targetingWildSource = null;
     const targets = state.playerDice.filter(d => !d.frozen && !d.locked);
     if (!targets.length) {
@@ -4178,7 +4825,7 @@
       return;
     }
     state.rerollsLeft -= 1;
-    targets.forEach(d => { d.element = rollSingleElement(); d.rolling = true; });
+    targets.forEach(d => { d.element = rollSingleElement(); });
     sfx.playDiceRoll();
     checkPairAmuletOnRoll();
 
@@ -4188,10 +4835,10 @@
       spawnFloat('enemyFloat', '千王 +3 護甲', '#A0AEC0');
     }
 
-    setBanner(`重擲了 ${targets.length} 粒骰子！剩餘 ${state.rerollsLeft} 次重擲（重新檢視牌陣點亮狀態）`);
+    setBanner(`重擲了 ${targets.length} 粒骰子！剩餘 ${state.rerollsLeft} 次重擲`);
     renderBattle();
     saveGameToStorage();
-    setTimeout(() => { state.playerDice.forEach(d => { d.rolling = false; }); renderDice(); }, 420);
+    triggerPlayerDiceRollAnim(targets.map(d => d.uid));
   }
 
   function useClassSkill(idx) {
@@ -4303,8 +4950,14 @@
       return;
     }
 
+    const castElKey = (face.theme && face.theme !== 'neutral')
+      ? face.theme
+      : ((face.attackElements && face.attackElements[0]) || 'neutral');
     if (face.attackElements.length > 0 && cardEl) {
-      spawnEnergyBolt(cardEl, document.getElementById('enemyCard'), ELEMENTS[face.theme]?.color || '#00F0FF');
+      spawnEnergyBolt(cardEl, document.getElementById('enemyCard'), ELEMENTS[castElKey]?.color || '#00F0FF');
+      battleVfx.elementCast(castElKey, 'enemyCard');
+    } else {
+      battleVfx.elementCast(castElKey, 'playerCard');
     }
 
     let triggeredChord = false;
@@ -4457,6 +5110,8 @@
      ========================================================= */
   function endPlayerTurn() {
     if (state.phase !== 'player') return;
+    cancelDiceRollAnim(false);
+    hideStatusInspectPopover();
     state.targetingWildSource = null;
     state.phase = 'enemy';
     state.totalTurns += 1;
@@ -4973,6 +5628,7 @@
   function handleCombatVictory() {
     if (['reward', 'victory'].includes(state.phase)) return;
     sfx.playVictory();
+    ambientFx.victoryGoldShower(!!(state.enemy && state.enemy.isBoss && state.act >= TOTAL_ACTS));
     state.nodesCleared = (state.nodesCleared || 0) + 1;
     if (state.enemy.isBoss) state.bossesCleared = (state.bossesCleared || 0) + 1;
     else if (state.enemy.isElite) state.elitesCleared = (state.elitesCleared || 0) + 1;
@@ -5086,9 +5742,11 @@
     const n = choices.length;
     const pickLabel = n > 1 ? `${n} 選 1` : '秘寶入手';
     if (titleEl) {
-      titleEl.textContent = isBloodAltar
-        ? `🩸 猩紅祭壇秘寶 — 傳說貓咪寶物 ${pickLabel}`
-        : (isBossModal ? `💀 守關 Boss 秘寶 — 雙刃傳說貓咪寶物 ${pickLabel}` : `🏺 精英秘寶 — 貓咪寶物 ${pickLabel}`);
+      titleEl.innerHTML = isBloodAltar
+        ? `${extraOrEmoji('icon-blood-orb.png', '', 'ui-icon-img modal-title-icon')} 猩紅祭壇秘寶 — 傳說貓咪寶物 ${pickLabel}`
+        : (isBossModal
+          ? `${extraOrEmoji('door-boss.png', '', 'ui-icon-img modal-title-icon')} 守關 Boss 秘寶 — 雙刃傳說貓咪寶物 ${pickLabel}`
+          : `${extraOrEmoji('ui-btn-trophy.png', '', 'ui-icon-img modal-title-icon')} 精英秘寶 — 貓咪寶物 ${pickLabel}`);
     }
     if (subEl) {
       subEl.textContent = isBloodAltar
@@ -5261,10 +5919,10 @@
   function renderReserveModal() {
     const canSwap = !['player', 'enemy'].includes(state.phase);
     document.getElementById('reserveSub').textContent = canSwap
-      ? '點選兩張「出戰牌陣」可調整左右順序（呼嚕歌頌喵／1 號魔導槽適用）；或點選「出戰牌陣」＋「備用卡包」互換（🔒 詛咒卡不可放回備用卡包）。'
+      ? '點選兩張「出戰牌陣」可調整左右順序（呼嚕歌頌喵／1 號魔導槽適用）；或點選「出戰牌陣」＋「備用卡包」互換（詛咒卡不可放回備用卡包）。'
       : '戰鬥進行中無法調整牌陣，僅供檢視；請於戰後或屋企地圖選路前替換。';
     const reserveActiveTitle = document.getElementById('reserveActiveTitle');
-    if (reserveActiveTitle) reserveActiveTitle.textContent = `⚔️ 目前出戰牌陣 (${state.deck.length}/6)`;
+    if (reserveActiveTitle) reserveActiveTitle.innerHTML = `${extraOrEmoji('ui-btn-combat.png', '', 'ui-icon-img status-icon-img')} 目前出戰牌陣 (${state.deck.length}/6)`;
 
     const activeGrid = document.getElementById('reserveActiveGrid');
     activeGrid.innerHTML = '';
@@ -5391,11 +6049,11 @@
     if (state.eventRolling) {
       leaveBtn.disabled = true;
       leaveBtn.className = 'btn-chip';
-      leaveBtn.textContent = '🎲 擲骰結算中…';
+      leaveBtn.textContent = '擲骰結算中…';
     } else if (state.eventRolled) {
       leaveBtn.disabled = false;
       leaveBtn.className = 'btn-primary';
-      leaveBtn.textContent = '✦ 繼續前進（前往下一關）➔';
+      leaveBtn.textContent = '繼續前進（前往下一關）›';
     } else if (state.eventType === 'blood_altar') {
       leaveBtn.disabled = true;
       leaveBtn.className = 'btn-chip';
@@ -5403,7 +6061,7 @@
     } else {
       leaveBtn.disabled = false;
       leaveBtn.className = 'btn-chip';
-      leaveBtn.textContent = '🚪 略過此奇遇（直接離開）';
+      leaveBtn.textContent = '略過此奇遇（直接離開）';
     }
   }
 
@@ -5422,7 +6080,7 @@
     area.innerHTML = `
       <div class="casino-panel">
         <div style="font-size:0.8rem;color:#CBD5F5;text-align:center;line-height:1.45;">
-          比牌規則：<strong style="color:#FFF3B0;">三條 ＞ 一對 ＞ 雜色</strong>（同級比元素序 🔥&gt;✨&gt;❄️&gt;🌑&gt;🌬️&gt;🪨，完全相等退還注碼）<br>
+          比牌規則：<strong style="color:#FFF3B0;">三條 ＞ 一對 ＞ 雜色</strong>（同級比元素序 ${getElementSvg('fire','inline-el-icon')}&gt;${getElementSvg('light','inline-el-icon')}&gt;${getElementSvg('ice','inline-el-icon')}&gt;${getElementSvg('dark','inline-el-icon')}&gt;${getElementSvg('wind','inline-el-icon')}&gt;${getElementSvg('earth','inline-el-icon')}，完全相等退還注碼）<br>
           贏出獲 <strong style="color:#00FF9D;">2× 金幣</strong>（押 50 勝出額外 30% 送隨機貓咪寶物）！
         </div>
         <div class="casino-dice-arena">
@@ -5437,8 +6095,8 @@
             <span class="casino-rank-pill">${st.goblinRankLabel || '等待開局'}</span>
           </div>
         </div>
-        ${(!state.eventRolled && state.gold < 20) ? `<div class="casino-hint">⚠️ 金幣不足（現有 ${state.gold}，最少押注 20）——可以撳下方「唔賭離開」繼續前進，唔會扣錢。</div>` : ''}
-        ${(!state.eventRolled && state.gold >= 20 && state.gold < 50) ? `<div class="casino-hint">💡 金幣 ${state.gold}：可以押 20；押 50 需要 50 金幣。</div>` : ''}
+        ${(!state.eventRolled && state.gold < 20) ? `<div class="casino-hint">金幣不足（現有 ${state.gold}，最少押注 20）——可以撳下方「略過此奇遇」繼續前進，唔會扣錢。</div>` : ''}
+        ${(!state.eventRolled && state.gold >= 20 && state.gold < 50) ? `<div class="casino-hint">金幣 ${state.gold}：可以押 20；押 50 需要 50 金幣。</div>` : ''}
         <div class="casino-bet-row">
           <button type="button" class="btn-gold casino-bet-btn" id="btnCasinoBet20" ${betDisabled20 ? 'disabled' : ''}>${serviceIconHtml('icon-casino-dice.png')} 擲骰比大小・押注 20 金幣</button>
           <button type="button" class="btn-primary casino-bet-btn" id="btnCasinoBet50" ${betDisabled50 ? 'disabled' : ''}>${serviceIconHtml('icon-gold-pouch.png')} 擲骰比大小・押注 50 金幣 (30%貓咪寶物)</button>
@@ -5467,7 +6125,7 @@
         if (pEval.rank > gEval.rank || (pEval.rank === gEval.rank && pEval.tieScore > gEval.tieScore)) {
           state.gold += bet * 2;
           sfx.playVictory();
-          msg = `大獲全勝！你贏得 +${bet * 2} 金幣（淨賺 +${bet}💰）`;
+          msg = `大獲全勝！你贏得 +${bet * 2} 金幣（淨賺 +${bet} 金幣）`;
           if (bet >= 50 && Math.random() < 0.30) {
             const unowned = NORMAL_RELIC_IDS.filter(id => !state.relics.includes(id));
             if (unowned.length > 0) {
@@ -5511,7 +6169,7 @@
       const fSlot = [...state.deck, ...state.reserveDeck].find(c => c.id === st.fusedCardId);
       area.innerHTML = `
         <div class="fusion-panel" style="align-items:center;">
-          <div style="font-weight:900;color:#00FF9D;font-size:0.95rem;">✨ 奧術融合成功！全新混種卡牌誕生：</div>
+          <div class="service-title-row" style="color:#00FF9D;font-size:0.95rem;">${extraOrEmoji('icon-forge-anvil.png', '', 'ui-icon-img status-icon-img')} 奧術融合成功！全新混種卡牌誕生：</div>
           <div style="max-width:250px;width:100%;">
             <div class="skill-card preview-card-static" data-theme="${fDef.theme}" data-rarity="${fDef.rarity}" style="cursor:default;min-height:175px;">
               ${renderCardInnerHtml(fDef, { upgraded: fSlot ? fSlot.upgraded : false, enchantment: fSlot ? fSlot.enchantment : null })}
@@ -5553,7 +6211,7 @@
         <div style="font-size:0.76rem;color:#FFF3B0;text-align:center;font-weight:700;">${previewCondTxt}</div>
         <div class="fusion-pick-grid" id="fusionPickGrid"></div>
         <div style="display:flex;justify-content:center;">
-          <button type="button" class="btn-gold" id="btnConfirmFusion" ${(pickA && pickB) ? '' : 'disabled'}>⚗️ 確認融合成 1 張混種新卡（消耗 2 張素材）</button>
+          <button type="button" class="btn-gold" id="btnConfirmFusion" ${(pickA && pickB) ? '' : 'disabled'}>${extraOrEmoji('icon-forge-anvil.png', '', 'ui-icon-img status-icon-img')} 確認融合成 1 張混種新卡（消耗 2 張素材）</button>
         </div>
       </div>`;
 
@@ -5636,7 +6294,7 @@
         state.eventRolled = true;
         state.eventSubState = { fusedCardId: fusedId };
         sfx.playVictory();
-        document.getElementById('eventResultBanner').textContent = `⚗️ 成功熔鑄出混種卡【${recipe.name}】（數值 85% 合併雙效＋較低門檻 ${lowerCond.label}）！`;
+        document.getElementById('eventResultBanner').textContent = `成功熔鑄出混種卡【${recipe.name}】（數值 85% 合併雙效＋較低門檻 ${lowerCond.label}）！`;
         renderFusionEvent();
         renderHudAndRelics();
         saveGameToStorage();
@@ -5662,7 +6320,7 @@
       const cardDef = CARD_DB[st.gainedCardId];
       area.innerHTML = `
         <div class="casino-panel" style="align-items:center;">
-          <div style="font-weight:900;color:#FDA4AF;font-size:0.9rem;">🩸 血契交換獎賞：獲得【${cardDef.name}】${st.cardLocationText || ''}</div>
+          <div class="service-title-row" style="color:#FDA4AF;font-size:0.9rem;">${extraOrEmoji('icon-blood-orb.png', '', 'ui-icon-img status-icon-img')} 血契交換獎賞：獲得【${cardDef.name}】${st.cardLocationText || ''}</div>
           <div style="max-width:240px;width:100%;">
             <div class="skill-card preview-card-static" data-theme="${cardDef.theme}" data-rarity="${cardDef.rarity}" style="cursor:default;min-height:170px;">
               ${renderCardInnerHtml(cardDef, { upgraded: false })}
@@ -5673,7 +6331,7 @@
     }
 
     const lowHpWarn = (state.player.hp <= 45 || state.player.maxHp <= 58)
-      ? `<div class="scarlet-warn-pill">⚠️ 血量／上限偏低：獻祭後打精英或 Boss 會非常危險</div>`
+      ? `<div class="scarlet-warn-pill">注意：血量／上限偏低，獻祭後打精英或 Boss 會非常危險</div>`
       : '';
 
     area.innerHTML = `
@@ -5707,13 +6365,13 @@
         syncEventLeaveBtn();
         if (pool.length > 0) {
           state.pendingArtifactChoices = shuffle(pool).slice(0, Math.min(3, pool.length));
-          document.getElementById('eventResultBanner').textContent = '🩸 你獻祭了 12 點最大生命，正在挑選傳說貓咪寶物！';
+          document.getElementById('eventResultBanner').textContent = '你獻祭了 12 點最大生命，正在挑選傳說貓咪寶物！';
           renderHudAndRelics();
           saveGameToStorage();
           openArtifactChoiceModal();
         } else {
           state.gold += 80;
-          document.getElementById('eventResultBanner').textContent = '🩸 你已集齊所有傳說貓咪寶物，祭壇改贈 +80 金幣！';
+          document.getElementById('eventResultBanner').textContent = '你已集齊所有傳說貓咪寶物，祭壇改贈 +80 金幣！';
           renderBloodAltarEvent(); renderHudAndRelics(); saveGameToStorage();
         }
       });
@@ -5744,7 +6402,7 @@
         }
         state.eventSubState = { gainedCardId: pickedCardId, cardLocationText: locTxt };
         sfx.playVictory();
-        document.getElementById('eventResultBanner').textContent = `📜 交易成立！獲得 +100 金幣＋【${CARD_DB[pickedCardId].name}】，同時將詛咒【${CARD_DB[curseId].name}】刻入牌陣！`;
+        document.getElementById('eventResultBanner').textContent = `交易成立！獲得 +100 金幣＋【${CARD_DB[pickedCardId].name}】，同時將詛咒【${CARD_DB[curseId].name}】刻入牌陣！`;
         renderBloodAltarEvent();
         renderHudAndRelics();
         saveGameToStorage();
@@ -5849,7 +6507,7 @@
         <div style="font-weight:900; font-size:1.05rem; color:#F3E8FF;">古代附魔祭壇 · 符文共鳴</div>
         <div style="font-size:0.86rem; color:#CBD5F5; max-width:520px; line-height:1.5;">觸摸奧術結晶，為你牌陣中任意 1 張卡牌免費進行 3 選 1 符文詞條鍛造（可覆蓋舊詞條）！</div>`;
       rollBtn.style.display = 'inline-flex';
-      rollBtn.textContent = '✨ 觸摸古代附魔祭壇（免費 3 選 1）';
+      rollBtn.innerHTML = `${extraOrEmoji('icon-rune-crystal.png', '', 'ui-icon-img status-icon-img')} 觸摸古代附魔祭壇（免費 3 選 1）`;
       rollBtn.disabled = state.eventRolled;
       document.getElementById('eventResultBanner').textContent = state.eventRolled
         ? '古代祭壇的符文能量已注入你的牌陣。'
@@ -5881,9 +6539,9 @@
     document.getElementById('shopGoldText').innerHTML = `${coinHtml()} ${state.gold}`;
     const vipBadge = document.getElementById('shopVipBadge');
     const vipParts = [];
-    if (hasRelic('goblin_vip')) vipParts.push('🎫 會員 8 折');
-    if (getTalentLevel('tavern_vip') > 0) vipParts.push(`🥂 貓咖啡貴賓 -${getTalentLevel('tavern_vip') * 5}%`);
-    if (hasRelic('greed_crown')) vipParts.push('👑 貪婪王冠 +25% 漲價');
+    if (hasRelic('goblin_vip')) vipParts.push('會員 8 折');
+    if (getTalentLevel('tavern_vip') > 0) vipParts.push(`貓咖啡貴賓 -${getTalentLevel('tavern_vip') * 5}%`);
+    if (hasRelic('greed_crown')) vipParts.push('貪婪王冠 +25% 漲價');
     vipBadge.style.display = vipParts.length ? 'inline-block' : 'none';
     vipBadge.textContent = vipParts.join(' · ');
 
@@ -5892,7 +6550,7 @@
       const unlockedRefresh = getTalentLevel('tavern_vip') > 0;
       refreshBtn.style.display = unlockedRefresh ? 'inline-flex' : 'none';
       refreshBtn.disabled = state.shopFreeRefreshLeft <= 0;
-      refreshBtn.textContent = state.shopFreeRefreshLeft > 0 ? `🔄 免費刷新商店 (${state.shopFreeRefreshLeft})` : '✓ 已使用免費刷新';
+      refreshBtn.innerHTML = state.shopFreeRefreshLeft > 0 ? `${extraOrEmoji('ui-btn-reset.png', '', 'ui-icon-img status-icon-img')} 免費刷新 (${state.shopFreeRefreshLeft})` : '✓ 已使用免費刷新';
     }
 
     const grid = document.getElementById('shopCardsGrid');
@@ -5960,7 +6618,7 @@
     const potionHint = document.getElementById('shopPotionHint');
     if (potionHint) {
       potionHint.textContent = potionBagFull
-        ? `⚠️ 藥水格已滿（${(state.potions || []).length}/${getMaxPotionSlots()}）——先用掉一支先買得，撳掣唔會扣錢。`
+        ? `藥水格已滿（${(state.potions || []).length}/${getMaxPotionSlots()}）——先用掉一支先買得，撳掣唔會扣錢。`
         : `藥水格 ${(state.potions || []).length}/${getMaxPotionSlots()}：買完會真正存入頂部藥水格，隨時撳嚟回復 22 HP（滿血都存得）。`;
     }
 
@@ -6133,7 +6791,7 @@
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
                 <strong style="color:#FFF;">${m.name}</strong>
-                <span class="seen-badge ${seen ? '' : 'unseen'}">${defeated ? '🐾 已擊敗' : (seen ? '✓ 已遭遇' : '未遭遇')}</span>
+                <span class="seen-badge ${seen ? '' : 'unseen'}">${defeated ? `${extraOrEmoji('ui-btn-combat.png', '', 'ui-icon-img status-icon-img')} 已擊敗` : (seen ? '✓ 已遭遇' : '未遭遇')}</span>
               </div>
               <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
                 <span class="combatant-role">${m.tier}</span>
@@ -6142,7 +6800,7 @@
               </div>
             </div>
           </div>
-          <div class="door-passive-tag">★ ${m.passiveName}：${m.passiveDesc}</div>
+          <div class="door-passive-tag">被動 · ${m.passiveName}：${m.passiveDesc}</div>
           <div style="font-size:0.75rem;color:#9AA8C7;">敵方牌陣 (${m.cards.length}張)：</div>
           <div style="display:flex;flex-wrap:wrap;gap:5px;">
             ${m.cards.map(cid => `<span class="mini-card-pill">${CARD_DB[cid].name} (${CARD_DB[cid].condition.label})</span>`).join('')}
@@ -6179,14 +6837,14 @@
     const cls = CLASS_DB[state.phase === 'select' ? state.selectedClassId : state.classId];
     const selectMaxHp = cls.maxHp + getTalentLevel('vital_spring') * 6;
     const selectGold = 40 + getTalentLevel('starter_gold') * 20;
-    document.getElementById('hudClass').textContent = `${cls.icon} ${cls.name}`;
+    document.getElementById('hudClass').textContent = cls.name;
     document.getElementById('hudFloor').textContent = state.phase === 'select'
       ? '選擇職業'
       : (state.view === 'battle'
           ? `${state.act}-${Math.max(1, state.mapRow + 1)}/${MAP_ROWS}步`
           : `第 ${state.act}/${TOTAL_ACTS} 層 · ${Math.max(1, state.mapRow + 1)}/${MAP_ROWS} 步`);
     const dispHp = state.phase === 'select' ? `${selectMaxHp} / ${selectMaxHp}` : `${state.player.hp} / ${state.player.maxHp}`;
-    document.getElementById('hudHp').textContent = `❤️ ${dispHp}`;
+    document.getElementById('hudHp').innerHTML = `${extraOrEmoji('icon-heal-bandage.png', '', 'ui-icon-img status-icon-img')} ${dispHp}`;
     document.getElementById('hudGold').innerHTML = `${coinHtml()} ${state.phase === 'select' ? selectGold : state.gold}`;
 
     const rCount = state.reserveDeck.length;
@@ -6227,7 +6885,7 @@
     });
 
     const expandRelicsBtn = document.getElementById('btnExpandRelics');
-    if (expandRelicsBtn) expandRelicsBtn.textContent = `📋 (${state.relics.length})`;
+    if (expandRelicsBtn) expandRelicsBtn.innerHTML = `${extraOrEmoji('ui-btn-trophy.png', '', 'ui-icon-img status-icon-img')} (${state.relics.length})`;
 
     const relicList = document.getElementById('relicList');
     if (state.relics.length === 0) {
@@ -6276,9 +6934,9 @@
       : '';
 
     const badges = [
-      opts.isMagitechSlot ? '<span class="kw-pill kw-magitech">⚙️ 魔導槽1</span>' : '',
-      opts.isChordNext ? '<span class="kw-pill kw-chord">🎵 和弦+3</span>' : '',
-      card.type === 'domain' ? `<span class="kw-pill kw-domain">${isDomainActive ? '🌌 領域生效' : '🌌 領域'}</span>` : '',
+      opts.isMagitechSlot ? `<span class="kw-pill kw-magitech">${extraOrEmoji('ui-gear.png', '', 'ui-icon-img status-icon-img')} 魔導槽1</span>` : '',
+      opts.isChordNext ? '<span class="kw-pill kw-chord">和弦+3</span>' : '',
+      card.type === 'domain' ? `<span class="kw-pill kw-domain">${isDomainActive ? '領域生效' : '領域'}</span>` : '',
       card.type === 'transform' ? `<span class="kw-pill kw-transform">⇄ ${opts.slot ? (opts.slot.transformed ? '背面' : '正面') : '雙面'}</span>` : '',
       card.overload ? `<span class="kw-pill kw-overload">${extraOrEmoji('status-overload.png', '⚡', 'ui-icon-img status-icon-img')} 過載</span>` : '',
       burning ? `<span class="kw-pill kw-burn">${extraOrEmoji('status-burn.png', '🔥', 'ui-icon-img status-icon-img')} 灼燒 -3血</span>` : '',
@@ -6308,7 +6966,7 @@
         </div>
         ${badges ? `<div class="card-badges-inline">${badges}</div>` : ''}
         <div class="card-art-stage">${getCardArtSvg(face)}</div>
-        <div class="card-desc-well">${opts.slot ? face.getDesc(up, opts.slot, opts.previewCtx) : card.getDesc(up, opts.slot, opts.previewCtx)}</div>
+        <div class="card-desc-well">${cleanUiDescHtml(opts.slot ? face.getDesc(up, opts.slot, opts.previewCtx) : card.getDesc(up, opts.slot, opts.previewCtx))}</div>
         ${enchantWellHtml}
         <div class="card-footer-row">
           <div class="card-cond-pill">${renderConditionHtml(effCond.condition)}</div>
@@ -6325,34 +6983,45 @@
 
   function renderPlayerPanel() {
     const cls = CLASS_DB[state.classId];
-    document.getElementById('playerAvatar').innerHTML = getHeroSvg(state.classId, false);
+    const paEl = document.getElementById('playerAvatar');
+    if (paEl) paEl.innerHTML = getHeroSvg(state.classId, false);
     const backEl = document.getElementById('playerBackAvatar');
     if (backEl) backEl.innerHTML = getHeroSvg(state.classId, true);
-    document.getElementById('playerName').textContent = cls.name;
-    document.getElementById('playerPassiveTag').textContent = cls.passiveName;
+    const pnEl = document.getElementById('playerName');
+    if (pnEl) pnEl.textContent = cls.name;
+    const ptEl = document.getElementById('playerPassiveTag');
+    if (ptEl) ptEl.textContent = cls.passiveName;
+
     const pct = Math.max(0, Math.min(100, (state.player.hp / state.player.maxHp) * 100));
     document.getElementById('playerHpFill').style.width = `${pct}%`;
     document.getElementById('playerHpTrail').style.width = `${pct}%`;
     document.getElementById('playerHpText').textContent = `${state.player.hp} / ${state.player.maxHp}`;
 
-    // Golden Energy / Shield Bar
+    // Slim Shield / Class Resource Sub-Bar directly beneath Hero's HP bar
     const rageFill = document.getElementById('playerRageFill');
     const rageText = document.getElementById('playerRageText');
     if (rageFill && rageText) {
-      let barPct = Math.min(100, (state.player.block || 0) * 4);
-      let barLabel = `護盾 ${state.player.block || 0}`;
+      let barPct = Math.min(100, (state.player.block || 0) * 5);
       if (state.classId === 'rogue') {
         barPct = Math.min(100, ((state.player.rogueCombo || 0) / 3) * 100);
-        barLabel = `連擊 ${state.player.rogueCombo || 0}/3` + (state.player.block ? ` · 盾 ${state.player.block}` : '');
       } else if (state.classId === 'potion_alchemist') {
         barPct = Math.min(100, ((state.player.alchemyElemCount || 0) / 4) * 100);
-        barLabel = `煉成 ${state.player.alchemyElemCount || 0}/4` + (state.player.block ? ` · 盾 ${state.player.block}` : '');
       } else if (state.classId === 'bard') {
         barPct = Math.min(100, ((state.player.bardChordCount || 0) / 3) * 100);
-        barLabel = `和弦 ${state.player.bardChordCount || 0}/3` + (state.player.block ? ` · 盾 ${state.player.block}` : '');
       }
       rageFill.style.width = `${barPct}%`;
-      rageText.textContent = barLabel;
+      rageText.textContent = '';
+    }
+
+    // Subtle Relic Cue on Hero Cat (tap cat to inspect equipped relics)
+    const relicCue = document.getElementById('heroRelicCue');
+    if (relicCue) {
+      if (state.relics.length > 0) {
+        relicCue.style.display = 'inline-flex';
+        relicCue.innerHTML = `<img src="assets/ui-btn-trophy.png" alt="" draggable="false"><span>${state.relics.length}</span>`;
+      } else {
+        relicCue.style.display = 'none';
+      }
     }
 
     // Floor Pips under Back-View Hero
@@ -6362,115 +7031,246 @@
       pipsEl.innerHTML = Array.from({ length: pipCount }, () => '<span class="hero-pip-dot"></span>').join('');
     }
 
+    // Status Badges: ICON + STACK COUNT ONLY (tap any badge for tooltip details)
     const st = [];
-    if (state.player.thorns > 0) st.push(`<span class="status-badge status-double">${extraOrEmoji('status-thorns.png', '🌵')} 荊棘 ${state.player.thorns}</span>`);
-    if (state.player.poison > 0) st.push(`<span class="status-badge status-poison"><img class="ui-icon-img status-icon-img" src="assets/ui-poison.png" alt=""> 中毒 ${state.player.poison}</span>`);
-    if (state.player.weak > 0) st.push(`<span class="status-badge status-weak">${extraOrEmoji('status-weak.png', '💫')} 虛弱 ${state.player.weak}回合</span>`);
-    if (state.player.vulnerable > 0) st.push(`<span class="status-badge status-vuln">${extraOrEmoji('status-vuln.png', '💔')} 易傷 ${state.player.vulnerable}回合</span>`);
-    if (state.player.doubleNextAtk) st.push(`<span class="status-badge status-double">${extraOrEmoji('status-overload.png', '⚡')} 衝鋒：下次攻擊×2</span>`);
-    if (state.player.echoNextCard) st.push(`<span class="status-badge status-double">✦ 回響：下張牌發動×2</span>`);
-    if (state.player.mirrorTurns > 0) st.push(`<span class="status-badge status-double">${extraOrEmoji('status-mirror.png', '🪞')} 鏡像結界 ${state.player.mirrorTurns}回合</span>`);
-    if (state.player.forceAllLitTurn) st.push(`<span class="status-badge status-double">${extraOrEmoji('status-overload.png', '⚡')} 全牌點亮共鳴</span>`);
-    if (state.player.rerollPenaltyNext > 0) st.push(`<span class="status-badge status-weak">下回合重擲 -${state.player.rerollPenaltyNext}</span>`);
-    if (Array.isArray(state.player.timeBombs) && state.player.timeBombs.length > 0) {
-      state.player.timeBombs.forEach(b => st.push(`<span class="status-badge status-vuln">${extraOrEmoji('status-bomb.png', '💣')} 定時 ${b.turns}回合 (${b.dmg}傷)</span>`));
+    if (state.player.block > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'ui-shield.png', count: state.player.block, tone: 'status-block',
+        title: '護盾', desc: `可抵擋 ${state.player.block} 點敵人一般傷害。`
+      }));
     }
-    if (state.player.ccShieldLeft > 0) st.push(`<span class="status-badge status-block">免控護盾</span>`);
-    if (state.classId === 'rogue') st.push(`<span class="status-badge status-double">🗡️ 連擊 ${state.player.rogueCombo || 0}/3</span>`);
+    if (state.player.thorns > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-thorns.png', count: state.player.thorns, tone: 'status-double',
+        title: '荊棘反傷', desc: `受到敵人攻擊時反彈 ${state.player.thorns} 點傷害。`
+      }));
+    }
+    if (state.player.poison > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'ui-poison.png', count: state.player.poison, tone: 'status-poison',
+        title: '劇毒', desc: `回合結束時受到 ${state.player.poison} 點無視護甲毒素傷害，並減少 1 層。`
+      }));
+    }
+    if (state.player.weak > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-weak.png', count: state.player.weak, tone: 'status-weak',
+        title: '虛弱', desc: `造成的傷害降低 25%，剩餘 ${state.player.weak} 回合。`
+      }));
+    }
+    if (state.player.vulnerable > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-vuln.png', count: state.player.vulnerable, tone: 'status-vuln',
+        title: '易傷', desc: `受到的傷害提高 50%，剩餘 ${state.player.vulnerable} 回合。`
+      }));
+    }
+    if (state.player.doubleNextAtk) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-overload.png', count: '×2', tone: 'status-double',
+        title: '衝鋒', desc: '本回合下一張攻擊卡牌造成雙倍傷害！'
+      }));
+    }
+    if (state.player.echoNextCard) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'ui-btn-talent.png', count: '×2', tone: 'status-double',
+        title: '奧術回響', desc: '本回合打出的下一張卡牌將額外重複發動一次！'
+      }));
+    }
+    if (state.player.mirrorTurns > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-mirror.png', count: state.player.mirrorTurns, tone: 'status-double',
+        title: '鏡像結界', desc: `鏡像反彈傷害生效中，剩餘 ${state.player.mirrorTurns} 回合。`
+      }));
+    }
+    if (state.player.forceAllLitTurn) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-overload.png', count: '全', tone: 'status-double',
+        title: '全牌共鳴', desc: '本回合所有未被封印的手牌皆強制點亮！'
+      }));
+    }
+    if (state.player.rerollPenaltyNext > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-weak.png', count: `-${state.player.rerollPenaltyNext}`, tone: 'status-weak',
+        title: '重擲減益', desc: `下回合重擲次數減少 ${state.player.rerollPenaltyNext} 次。`
+      }));
+    }
+    if (Array.isArray(state.player.timeBombs) && state.player.timeBombs.length > 0) {
+      state.player.timeBombs.forEach(b => {
+        st.push(buildStatusIconPillHtml({
+          icon: 'status-bomb.png', count: b.turns, tone: 'status-vuln',
+          title: '定時炸彈', desc: `${b.turns} 回合後引爆，造成 ${b.dmg} 點傷害！`
+        }));
+      });
+    }
+    if (state.player.ccShieldLeft > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'ui-shield.png', count: `免${state.player.ccShieldLeft}`, tone: 'status-block',
+        title: '免控護盾', desc: `可抵擋 ${state.player.ccShieldLeft} 次冰凍、沉默等控制效果。`
+      }));
+    }
+    if (state.classId === 'rogue' && (state.player.rogueCombo || 0) > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'ui-btn-combat.png', count: `${state.player.rogueCombo}/3`, tone: 'status-double',
+        title: '暗影連擊', desc: `目前連擊 ${state.player.rogueCombo}/3，滿 3 層觸發額外爆發！`
+      }));
+    }
     if (state.classId === 'bard') {
-      if ((state.player.bardTurnDmgBonus || 0) > 0) st.push(`<span class="status-badge status-double">🎵 餘音全傷 +${state.player.bardTurnDmgBonus}</span>`);
+      if ((state.player.bardTurnDmgBonus || 0) > 0) {
+        st.push(buildStatusIconPillHtml({
+          icon: 'ui-btn-talent.png', count: `+${state.player.bardTurnDmgBonus}`, tone: 'status-double',
+          title: '餘音增傷', desc: `本回合所有傷害額外 +${state.player.bardTurnDmgBonus}。`
+        }));
+      }
       if (!state.player.bardChordBroken && (state.player.bardChordCount || 0) > 0) {
-        st.push(`<span class="status-badge status-double">🎵 和弦 ${state.player.bardChordCount}${state.player.bardChordCount >= 2 ? '（下張+3!）' : ''}</span>`);
+        st.push(buildStatusIconPillHtml({
+          icon: 'status-overload.png', count: state.player.bardChordCount, tone: 'status-double',
+          title: '和弦共鳴', desc: `已累積 ${state.player.bardChordCount} 層和弦，達 2 層起下一張牌效果 +3！`
+        }));
       }
     }
-    if (state.classId === 'potion_alchemist') st.push(`<span class="status-badge status-block">⚗️ 煉成 ${state.player.alchemyElemCount || 0}/4</span>`);
-    if (state.classId === 'forgemaster') st.push(`<span class="status-badge status-block">⚙️ 炮台1號就緒</span>`);
-    if (!st.length) st.push(`<span style="font-size:0.74rem;color:var(--text-muted)">奧術狀態穩定</span>`);
-    document.getElementById('playerStatuses').innerHTML = st.join('');
+    if (state.classId === 'potion_alchemist' && (state.player.alchemyElemCount || 0) > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'potion-heal_potion_m.png', count: `${state.player.alchemyElemCount}/4`, tone: 'status-block',
+        title: '元素煉成', desc: `本戰已使用 ${state.player.alchemyElemCount}/4 種不同元素，集滿 4 種自動煉成藥水！`
+      }));
+    }
+    if (state.classId === 'forgemaster') {
+      st.push(buildStatusIconPillHtml({
+        icon: 'ui-gear.png', count: '1', tone: 'status-block',
+        title: '魔導炮台', desc: '1 號魔導槽卡牌於回合結束自動免費觸發一次。'
+      }));
+    }
+    const pStatusesEl = document.getElementById('playerStatuses');
+    if (pStatusesEl) {
+      pStatusesEl.innerHTML = st.join('');
+      pStatusesEl.style.display = st.length ? 'flex' : 'none';
+    }
 
     const sRow = document.getElementById('playerSkillsRow');
     sRow.innerHTML = '';
     cls.skills.forEach((sk, idx) => {
       const cd = state.player.skillCds[idx] || 0;
       const isTargetingThis = !!(state.targetingWildSource && state.targetingWildSource.type === 'skill' && state.targetingWildSource.idx === idx);
+      const isReady = state.phase === 'player' && cd <= 0;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'skill-btn' + (isTargetingThis ? ' targeting' : '');
+      btn.className = 'skill-btn' + (isTargetingThis ? ' targeting' : '') + (isReady ? ' is-ready' : ' is-cooling');
       btn.dataset.skillId = sk.id;
       btn.disabled = state.phase !== 'player' || cd > 0;
       btn.title = `${sk.name}：${isTargetingThis ? '請點擊下方任一未冰凍普通骰轉化為萬能骰！' : sk.desc}`;
-      const badgeCls = isTargetingThis ? '' : (cd > 0 ? 'cooling' : '');
-      const badgeTxt = isTargetingThis ? '選骰' : (cd > 0 ? `CD${cd}` : '就緒');
+      const showPill = isTargetingThis || cd > 0;
+      const badgeCls = isTargetingThis ? '' : 'cooling';
+      const badgeTxt = isTargetingThis ? '選骰' : `${cd}`;
       btn.innerHTML = `
         <img class="skill-btn-icon" src="assets/skill-${state.classId}-${sk.id}.png" alt="${sk.name}" draggable="false">
-        <span class="skill-cd-pill ${badgeCls}">${badgeTxt}</span>`;
+        ${showPill ? `<span class="skill-cd-pill ${badgeCls}">${badgeTxt}</span>` : ''}`;
       btn.addEventListener('click', () => useClassSkill(idx));
       sRow.appendChild(btn);
     });
-
-    // Bottom Miniature Brass-Framed Relic Strip (only owned relics to keep HUD sleek)
-    const stripEl = document.getElementById('battleRelicStrip');
-    if (stripEl) {
-      stripEl.innerHTML = '';
-      if (!state.relics.length) {
-        stripEl.style.display = 'none';
-      } else {
-        stripEl.style.display = 'flex';
-        state.relics.slice(0, 10).forEach(rid => {
-          const r = RELIC_DB[rid];
-          if (!r) return;
-          const slotBtn = document.createElement('button');
-          slotBtn.type = 'button';
-          slotBtn.className = 'battle-relic-slot';
-          slotBtn.dataset.relicId = rid;
-          slotBtn.title = `【${r.rarityLabel}】${r.name}：${stripTagsText(r.desc)}`;
-          slotBtn.innerHTML = getArtifactSvg(rid);
-          slotBtn.addEventListener('click', () => {
-            openInfoModal(`${r.name}（${r.rarityLabel}貓咪寶物）`, `<div style="display:flex;align-items:center;gap:14px;"><span class="artifact-icon-ring lg">${getArtifactSvg(rid)}</span><p class="modal-sub" style="margin:0;">${safeDescHtml(r.desc)}</p></div>`);
-          });
-          stripEl.appendChild(slotBtn);
-        });
-      }
-    }
   }
 
   function renderEnemyPanel() {
     syncBattleDisplayClasses();
     const turnText = document.getElementById('enemyTurnText');
-    if (turnText) turnText.textContent = `${state.turn}回合`;
+    if (turnText) turnText.textContent = `回合 ${state.turn}`;
     const e = state.enemy;
-    document.getElementById('enemyAvatar').innerHTML = getEnemySvg(e.sprite);
-    document.getElementById('enemyName').textContent = e.name;
-    document.getElementById('enemyTier').textContent = `第 ${state.act} 層 · ${Math.max(1, state.mapRow + 1)} 步`;
+    document.getElementById('enemyAvatar').innerHTML = getEnemySvg(e.sprite, true);
+    const enEl = document.getElementById('enemyName');
+    if (enEl) enEl.textContent = e.name;
+    const etEl = document.getElementById('enemyTier');
+    if (etEl) etEl.textContent = `第 ${state.act} 層 · ${Math.max(1, state.mapRow + 1)} 步`;
     const weak = ELEMENTS[e.weakness];
     const critMultStr = (1.5 + getTalentLevel('elem_resonance') * 0.1).toFixed(1);
-    document.getElementById('enemyWeakness').innerHTML = `${getElementSvg(e.weakness, 'inline-rune')} 弱點 ${weak.name} ×${critMultStr}`;
+    const ewEl = document.getElementById('enemyWeakness');
+    if (ewEl && weak) ewEl.innerHTML = `${getElementSvg(e.weakness, 'inline-rune')} 弱點 ${weak.name} ×${critMultStr}`;
 
     const passiveBtn = document.getElementById('enemyPassiveBadge');
     const passiveText = document.getElementById('enemyPassiveText');
     if (passiveText) passiveText.textContent = `被動：${e.passiveName}`;
-    else passiveBtn.textContent = `被動：${e.passiveName}`;
-    passiveBtn.title = `${e.passiveName}：${e.passiveDesc}`;
+    else if (passiveBtn) passiveBtn.textContent = `被動：${e.passiveName}`;
+    if (passiveBtn) passiveBtn.title = `${e.passiveName}：${e.passiveDesc}`;
 
     const pct = Math.max(0, Math.min(100, (e.hp / e.maxHp) * 100));
     document.getElementById('enemyHpFill').style.width = `${pct}%`;
     document.getElementById('enemyHpTrail').style.width = `${pct}%`;
     document.getElementById('enemyHpText').textContent = `${e.hp} / ${e.maxHp}`;
 
+    const shieldSub = document.getElementById('enemyShieldSubbar');
+    const shieldFill = document.getElementById('enemyShieldFill');
+    if (shieldSub && shieldFill) {
+      if (e.block > 0) {
+        shieldSub.style.display = 'block';
+        shieldFill.style.width = `${Math.min(100, e.block * 5)}%`;
+      } else {
+        shieldSub.style.display = 'none';
+        shieldFill.style.width = '0%';
+      }
+    }
+
+    // Enemy Status Badges: ICON + STACK COUNT ONLY (tap for tooltip details)
     const st = [];
-    if (e.block > 0) st.push(`<span class="status-badge status-block"><img class="ui-icon-img status-icon-img" src="assets/ui-shield.png" alt=""> 護盾 ${e.block}</span>`);
-    if (e.poison > 0) st.push(`<span class="status-badge status-poison"><img class="ui-icon-img status-icon-img" src="assets/ui-poison.png" alt=""> 中毒 ${e.poison}</span>`);
-    if (e.weak > 0) st.push(`<span class="status-badge status-weak">${extraOrEmoji('status-weak.png', '💫')} 虛弱 ${e.weak}回合</span>`);
-    if (e.vulnerable > 0) st.push(`<span class="status-badge status-vuln">${extraOrEmoji('status-vuln.png', '💔')} 易傷 ${e.vulnerable}回合</span>`);
-    if (e.immuneFirstHitLeft > 0) st.push(`<span class="status-badge status-poison">幻影免傷</span>`);
-    if (e.mirrorTurns > 0) st.push(`<span class="status-badge status-double">${extraOrEmoji('status-mirror.png', '🪞')} 鏡像反彈 ${e.mirrorTurns}回合</span>`);
-    if (e.forceAllLitTurn) st.push(`<span class="status-badge status-double">${extraOrEmoji('status-overload.png', '⚡')} 全牌點亮</span>`);
-    if (e.noRerollNextTurn) st.push(`<span class="status-badge status-vuln">🚫 下回合禁重擲</span>`);
+    if (e.block > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'ui-shield.png', count: e.block, tone: 'status-block',
+        title: '敵方護盾', desc: `抵擋 ${e.block} 點一般攻擊傷害。`
+      }));
+    }
+    if (e.poison > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'ui-poison.png', count: e.poison, tone: 'status-poison',
+        title: '劇毒', desc: `敵方回合結束時受到 ${e.poison} 點無視護甲毒素傷害，並減 1 層。`
+      }));
+    }
+    if (e.weak > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-weak.png', count: e.weak, tone: 'status-weak',
+        title: '虛弱', desc: `敵人造成的傷害降低 25%，剩餘 ${e.weak} 回合。`
+      }));
+    }
+    if (e.vulnerable > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-vuln.png', count: e.vulnerable, tone: 'status-vuln',
+        title: '易傷', desc: `敵人受到的傷害提高 50%，剩餘 ${e.vulnerable} 回合。`
+      }));
+    }
+    if (e.immuneFirstHitLeft > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-mirror.png', count: e.immuneFirstHitLeft, tone: 'status-poison',
+        title: '幻影免傷', desc: `免疫本回合首次攻擊傷害（剩餘 ${e.immuneFirstHitLeft} 次）。`
+      }));
+    }
+    if (e.mirrorTurns > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-mirror.png', count: e.mirrorTurns, tone: 'status-double',
+        title: '鏡像反彈', desc: `反彈你造成的攻擊傷害，剩餘 ${e.mirrorTurns} 回合。`
+      }));
+    }
+    if (e.forceAllLitTurn) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-overload.png', count: '全', tone: 'status-double',
+        title: '全牌點亮', desc: '敵人本回合所有手牌強制點亮！'
+      }));
+    }
+    if (e.noRerollNextTurn) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-silence.png', count: '禁', tone: 'status-vuln',
+        title: '禁止重擲', desc: '敵人下回合無法重擲骰子。'
+      }));
+    }
     if (Array.isArray(e.timeBombs) && e.timeBombs.length > 0) {
-      e.timeBombs.forEach(b => st.push(`<span class="status-badge status-vuln">${extraOrEmoji('status-bomb.png', '💣')} 虛空定時 ${b.turns}回合 (${b.dmg}傷)</span>`));
+      e.timeBombs.forEach(b => {
+        st.push(buildStatusIconPillHtml({
+          icon: 'status-bomb.png', count: b.turns, tone: 'status-vuln',
+          title: '虛空定時', desc: `${b.turns} 回合後引爆，造成 ${b.dmg} 點傷害！`
+        }));
+      });
     }
     const frozenNextCount = e.dice.filter(d => d.frozenNext).length;
-    if (frozenNextCount > 0) st.push(`<span class="status-badge status-frozen">${extraOrEmoji('status-frozen.png', '❄️')} 冰凍 ${frozenNextCount}骰</span>`);
+    if (frozenNextCount > 0) {
+      st.push(buildStatusIconPillHtml({
+        icon: 'status-frozen.png', count: frozenNextCount, tone: 'status-frozen',
+        title: '冰凍骰子', desc: `敵人下回合有 ${frozenNextCount} 粒骰子被冰凍無法使用。`
+      }));
+    }
     const eStatusesEl = document.getElementById('enemyStatuses');
     if (eStatusesEl) {
       eStatusesEl.innerHTML = st.join('');
@@ -6525,9 +7325,9 @@
     const tip = document.getElementById('enemyCardTooltip');
     if (!tip || !anchorEl) return;
     const notes = [];
-    if (slot.burning) notes.push('🔥 灼燒：敵人打出時反傷自損 3 HP');
-    if (slot.silenced) notes.push('🤫 沉默：本回合無法點亮使用');
-    if (slot.overloaded) notes.push('⚡ 過載：本回合處於過載鎖定');
+    if (slot.burning) notes.push('灼燒：敵人打出時反傷自損 3 HP');
+    if (slot.silenced) notes.push('沉默：本回合無法點亮使用');
+    if (slot.overloaded) notes.push('過載：本回合處於過載鎖定');
     if (slot.used) notes.push('✓ 本回合已打出');
     tip.innerHTML = `
       <div class="skill-card preview-card-static" data-theme="${card.theme}" data-rarity="${card.rarity || 'common'}">
@@ -6558,9 +7358,9 @@
   function openEnemyCardModal(card, slot) {
     hideEnemyCardTooltip();
     const notes = [];
-    if (slot.burning) notes.push('🔥 <strong>灼燒中</strong>：敵人打出此牌會即時自損 3 HP');
-    if (slot.silenced) notes.push('🤫 <strong>已沉默</strong>：本回合無法被骰子點亮');
-    if (slot.overloaded) notes.push('⚡ <strong>過載鎖定</strong>：本回合無法使用');
+    if (slot.burning) notes.push('<strong>灼燒中</strong>：敵人打出此牌會即時自損 3 HP');
+    if (slot.silenced) notes.push('<strong>已沉默</strong>：本回合無法被骰子點亮');
+    if (slot.overloaded) notes.push('<strong>過載鎖定</strong>：本回合無法使用');
     if (slot.used) notes.push('✓ 本回合已打出結算');
     const noteHtml = notes.length
       ? `<p class="modal-sub" style="margin-top:10px;">${notes.join('<br>')}</p>`
@@ -6582,9 +7382,9 @@
     const notes = [];
     notes.push(`點亮條件：<strong>${effCond.condition.label}</strong>（點亮可無限次觸發且不消耗骰子）`);
     if (ench) notes.push(`${ench.badge}：${ench.id === 'swift' ? (effCond.isMinFloor ? '已達最低門檻：本卡數值效果額外 +4' : `需求降階：${effCond.reducedText}`) : ench.desc}`);
-    if (slot.burning) notes.push('🔥 <strong>灼燒中</strong>：打出時自己扣 3 HP');
-    if (slot.silenced) notes.push('🤫 <strong>已被沉默</strong>：本回合無法使用');
-    if (slot.overloaded) notes.push('⚡ <strong>過載鎖定</strong>：本回合冷卻無法使用');
+    if (slot.burning) notes.push('<strong>灼燒中</strong>：打出時自己扣 3 HP');
+    if (slot.silenced) notes.push('<strong>已被沉默</strong>：本回合無法使用');
+    if (slot.overloaded) notes.push('<strong>過載鎖定</strong>：本回合冷卻無法使用');
     openInfoModal(
       `卡牌詳情 — ${face.name}${slot.upgraded && !isCurse ? '+' : ''}`,
       `<div style="max-width:260px;margin:0 auto;">
@@ -6611,21 +7411,26 @@
     document.getElementById('diceAvailBadge').textContent = `可用: ${activeCount}/${state.playerDice.length}`;
     const isTargetingWild = !!(state.targetingWildSource && state.phase === 'player');
 
-    state.playerDice.forEach(die => {
+    state.playerDice.forEach((die, idx) => {
       const targetable = isTargetingWild && !die.frozen && die.element !== 'wild';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'die-btn'
         + (die.locked ? ' locked' : '')
         + (die.frozen ? ' frozen' : '')
-        + (die.rolling ? ' rolling' : '')
+        + (die.rolling ? ' rolling rolling-bounce' : '')
+        + (die.justLanded ? ' die-landed' : '')
+        + (!die.locked && !die.frozen && !die.rolling ? ' die-elem-lit' : '')
         + (targetable ? ' wild-targetable' : '');
       btn.dataset.element = die.element;
       btn.dataset.dieUid = die.uid;
+      btn.style.setProperty('--die-glow', DIE_GLOW_MAP[die.element] || '#ffd84d');
+      btn.style.setProperty('--die-idx', String(idx));
       btn.disabled = die.frozen || state.phase !== 'player' || (isTargetingWild && !targetable);
       const info = ELEMENTS[die.element];
       btn.setAttribute('aria-label', `${info.name}元素骰 ${die.frozen ? '已冰凍' : die.locked ? '已鎖定' : '未鎖定'}`);
       btn.innerHTML = `
+        <span class="die-glow-ring" aria-hidden="true"></span>
         ${getElementSvg(die.element, 'die-svg')}
         ${die.locked && !die.frozen ? '<img class="die-lock-overlay" src="assets/die-lock.png" alt="鎖定" draggable="false">' : ''}
         ${die.frozen ? '<img class="die-frozen-overlay" src="assets/die-frozen.png" alt="冰凍" draggable="false">' : ''}
@@ -6652,7 +7457,7 @@
         const emptyEl = document.createElement('div');
         emptyEl.className = 'skill-card-empty' + (isMagitechSlot ? ' magitech-slot' : '');
         emptyEl.innerHTML = isMagitechSlot
-          ? `<div class="skill-card-empty-icon">⚙️</div>
+          ? `<div class="skill-card-empty-icon"><img class="ui-icon-img" src="assets/ui-gear.png" alt="" style="width:22px;height:22px;opacity:0.75;"></div>
              <div class="skill-card-empty-title">魔導槽</div>
              <div class="skill-card-empty-sub">回合末免費觸發</div>`
           : `<div class="skill-card-empty-icon">✦</div>
@@ -6706,12 +7511,37 @@
     }
   }
 
+  function renderArenaProgressDots() {
+    const el = document.getElementById('arenaProgressDots');
+    if (!el) return;
+    const rows = (state.mapGraph && state.mapGraph.rows) ? state.mapGraph.rows : [];
+    const curStep = Math.max(0, state.mapRow);
+    const parts = [];
+    for (let s = 0; s < MAP_ROWS; s++) {
+      const rowNodes = rows[s] || [];
+      const isBoss = s === MAP_ROWS - 1 || rowNodes.some(n => n.type === 'boss');
+      const isElite = !isBoss && rowNodes.some(n => n.type === 'elite');
+      const cls = ['arena-prog-dot'];
+      if (isBoss) cls.push('is-boss');
+      else if (isElite) cls.push('is-elite');
+      if (s < curStep) cls.push('done');
+      else if (s === curStep) cls.push('now');
+      parts.push(`<span class="${cls.join(' ')}" title="第 ${state.act} 層 · 第 ${s + 1}/${MAP_ROWS} 步"></span>`);
+    }
+    el.innerHTML = parts.join('');
+  }
+
   function renderBattle() {
+    renderArenaProgressDots();
     renderPlayerPanel();
     renderEnemyPanel();
     renderDice();
     renderHand();
     renderBattleSpeedBtn();
+    const bgEl = document.getElementById('battleGoldCount');
+    if (bgEl) bgEl.textContent = String(state.gold || 0);
+    const bdEl = document.getElementById('battleDeckCount');
+    if (bdEl) bdEl.textContent = String((state.deck ? state.deck.length : 0) + (state.reserve ? state.reserve.length : 0));
     const phaseLabel = document.getElementById('battlePhaseLabel');
     if (phaseLabel) {
       phaseLabel.innerHTML = state.phase === 'enemy'
@@ -6740,10 +7570,17 @@
     layer.appendChild(span);
     setTimeout(() => span.remove(), 1060);
   }
+  let battleBannerTimer = null;
   function setBanner(text, mode = 'normal') {
     const b = document.getElementById('battleBanner');
-    b.textContent = text;
+    if (!b) return;
+    b.textContent = text || '';
     b.classList.toggle('banner-alert', mode === 'alert');
+    b.classList.toggle('visible', !!text);
+    if (battleBannerTimer) clearTimeout(battleBannerTimer);
+    if (text) {
+      battleBannerTimer = setTimeout(() => { b.classList.remove('visible'); }, 2600);
+    }
   }
 
   /* =========================================================
@@ -6829,7 +7666,7 @@
     if (modal) modal.classList.remove('open');
   }
 
-  function openEnchantModal({ title = '🔮 符文附魔（詞條鍛造）', sub = '', costGold = 0, onComplete }) {
+  function openEnchantModal({ title = '符文附魔（詞條鍛造）', sub = '', costGold = 0, onComplete }) {
     const enchantableDeck = state.deck.filter(c => CARD_DB[c.id] && CARD_DB[c.id].type !== 'curse');
     if (!enchantableDeck.length || (costGold > 0 && state.gold < costGold)) {
       sfx.playNope();
@@ -6842,10 +7679,10 @@
     const targetBox = document.getElementById('enchantTargetCardBox');
     const runeGrid = document.getElementById('enchantRuneGrid');
 
-    document.getElementById('enchantTitle').textContent = title;
+    document.getElementById('enchantTitle').innerHTML = `${extraOrEmoji('icon-rune-crystal.png', '', 'ui-icon-img modal-title-icon')} ${title.replace(/^[\s🔮✨🧹🕯️🏆🏺🩸💀💥❄️🌟★]+/, '')}`;
     document.getElementById('enchantSub').textContent = sub ||
       (costGold > 0
-        ? `點擊 1 張卡牌進行符文 3 選 1 附魔（確認鑲嵌時扣除 💰 ${costGold}，可覆蓋舊詞條）：`
+        ? `點擊 1 張卡牌進行符文 3 選 1 附魔（確認鑲嵌時扣除 ${costGold} 金幣，可覆蓋舊詞條）：`
         : '免費選擇 1 張出戰卡牌，從隨機 3 個符文中擇一鑲嵌（可覆蓋舊詞條）：');
 
     stepCards.style.display = 'block';
@@ -6887,7 +7724,7 @@
             : '';
           rBtn.innerHTML = `
             <div class="enchant-choice-head">
-              <span class="enchant-choice-orb">${ench.icon}</span>
+              <span class="enchant-choice-orb"><img class="ui-icon-img service-icon" src="assets/icon-rune-crystal.png" alt="" draggable="false"></span>
               <div>
                 <div style="font-weight:900; font-size:0.98rem; color:#FFFFFF;">${ench.name}</div>
                 <span class="rarity-tag ${ench.rarity === 'rare' ? 'legendary' : 'rare'}">${ench.rarity === 'rare' ? '稀有符文' : '通用符文'}</span>
@@ -6896,7 +7733,7 @@
             <div style="font-size:0.82rem; color:#E2E8F0; line-height:1.45;">${ench.desc}</div>
             ${swiftPreview}
             <div style="margin-top:auto; font-size:0.76rem; font-weight:800; color:${ench.color};">
-              ${costGold > 0 ? `點擊鑲嵌（消耗 💰 ${costGold}）` : '點擊免費鑲嵌此符文 ➔'}
+              ${costGold > 0 ? `點擊鑲嵌（消耗 ${coinHtml()} ${costGold}）` : '點擊免費鑲嵌此符文 ›'}
             </div>`;
           rBtn.addEventListener('click', () => {
             if (costGold > 0) {
@@ -6927,7 +7764,7 @@
     const totalSpent = getTalentTotalSpent();
     if (resetBtn) {
       resetBtn.disabled = totalSpent <= 0;
-      resetBtn.textContent = totalSpent > 0 ? `🔄 免費重置天賦 (退還 ${totalSpent} 💎)` : '🔄 免費重置天賦';
+      resetBtn.innerHTML = totalSpent > 0 ? `${extraOrEmoji('ui-btn-reset.png', '', 'ui-icon-img')} 免費重置天賦 (退還 ${totalSpent} ${shardIconHtml()})` : `${extraOrEmoji('ui-btn-reset.png', '', 'ui-icon-img')} 免費重置天賦`;
     }
 
     TALENT_BRANCHES.forEach(branch => {
@@ -6940,7 +7777,7 @@
       col.innerHTML = `
         <div class="talent-branch-head">
           <div>
-            <div class="talent-branch-title">${branch.name}</div>
+            <div class="talent-branch-title">${branch.name.replace(/^[\s\u2600-\u27BF\u{1F300}-\u{1FAFF}]+/u, '')}</div>
             <div style="font-size:0.72rem; color:#9AA8C7;">${branch.subtitle}</div>
           </div>
           <span class="talent-branch-pts">${pts} 級</span>
@@ -6976,10 +7813,10 @@
         const footText = maxed
           ? '<span style="color:#FFF3B0;">✓ 已達滿級</span>'
           : (!unlocked
-              ? `<span style="color:#94A3B8;">🔒 需前置 ${node.requiresBranchPts} 級（目前 ${prePts}/${node.requiresBranchPts}）</span>`
+              ? `<span style="color:#94A3B8;">${extraOrEmoji('die-lock.png', '', 'ui-icon-img status-icon-img')} 需前置 ${node.requiresBranchPts} 級（目前 ${prePts}/${node.requiresBranchPts}）</span>`
               : (canBuy
-                  ? `<span style="color:${branch.color};">✨ 點擊升級：消耗 💎 ${nextCost}</span>`
-                  : `<span style="color:#FF6B6B;">💎 碎片不足（需要 ${nextCost}）</span>`));
+                  ? `<span style="color:${branch.color};">點擊升級：消耗 ${shardIconHtml()} ${nextCost}</span>`
+                  : `<span style="color:#FF6B6B;">${shardIconHtml()} 碎片不足（需要 ${nextCost}）</span>`));
 
         btn.innerHTML = `
           <div class="talent-node-top">
@@ -7069,6 +7906,8 @@
   if (speedModalEl) speedModalEl.addEventListener('click', toggleBattleSpeed);
   const battleSettingsEl = document.getElementById('btnBattleSettings');
   if (battleSettingsEl) battleSettingsEl.addEventListener('click', openSettingsModal);
+  const tavernSettingsEl = document.getElementById('btnTavernSettings');
+  if (tavernSettingsEl) tavernSettingsEl.addEventListener('click', openSettingsModal);
   const battleDeckEl = document.getElementById('btnBattleDeck');
   if (battleDeckEl) battleDeckEl.addEventListener('click', openReserveModal);
   const bookAchEl = document.getElementById('btnTavernBookAchievements');
@@ -7087,7 +7926,7 @@
   document.getElementById('btnOpenReserveDoors').addEventListener('click', openReserveModal);
   function openCollectedRelicsModal() {
     if (!state.relics.length) {
-      openInfoModal('🏺 已收集貓咪寶物 (0)', '<p class="modal-sub">目前尚未獲得貓咪寶物！可透過 🟣 精英怪（秘寶挑選）、🟠 奧術寶箱、🟢 紙箱商店或 🔵 神秘奇遇收集。</p>');
+      openInfoModal('已收集貓咪寶物 (0)', '<p class="modal-sub">目前尚未獲得貓咪寶物！可透過精英怪（秘寶挑選）、奧術寶箱、紙箱商店或神秘奇遇收集。</p>');
       return;
     }
     const items = state.relics.map(rid => {
@@ -7101,7 +7940,7 @@
         <div style="font-size:0.82rem;color:#E2E8F0;line-height:1.45;">${safeDescHtml(r.desc)}</div>
       </div>`;
     }).join('');
-    openInfoModal(`🏺 已收集貓咪寶物 (${state.relics.length} / ${ALL_RELIC_IDS.length})`, `<div class="shop-artifacts-grid">${items}</div>`);
+    openInfoModal(`已收集貓咪寶物 (${state.relics.length} / ${ALL_RELIC_IDS.length})`, `<div class="shop-artifacts-grid">${items}</div>`);
   }
   document.getElementById('btnViewRelicsMap').addEventListener('click', openCollectedRelicsModal);
   const expandRelicsEl = document.getElementById('btnExpandRelics');
@@ -7143,16 +7982,58 @@
   document.getElementById('enemyHandGrid').addEventListener('mouseleave', hideEnemyCardTooltip);
   document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest || !e.target.closest('.enemy-mini-card')) hideEnemyCardTooltip();
+    if (!e.target.closest || (!e.target.closest('.status-icon-pill') && !e.target.closest('#statusInspectPopover'))) {
+      hideStatusInspectPopover();
+    }
+  });
+
+  // V11 Battle Interactions: Pre-Battle Intro Start, Tap Monster -> Inspect, Tap Cat -> Relics, Tap Status Icon -> Popover
+  const introStartBtn = document.getElementById('btnBattleIntroStart');
+  if (introStartBtn) introStartBtn.addEventListener('click', dismissBattleIntroAndStart);
+
+  ['enemyCard', 'enemyHudInspect'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('.status-icon-pill')) return;
+      openMonsterInspectModal();
+    });
+    el.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openMonsterInspectModal(); }
+    });
+  });
+
+  const playerCardEl = document.getElementById('playerCard');
+  if (playerCardEl) {
+    playerCardEl.addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('.status-icon-pill')) return;
+      hideStatusInspectPopover();
+      openCollectedRelicsModal();
+    });
+    playerCardEl.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openCollectedRelicsModal(); }
+    });
+  }
+
+  ['enemyStatuses', 'playerStatuses'].forEach(id => {
+    const row = document.getElementById(id);
+    if (!row) return;
+    row.addEventListener('click', (ev) => {
+      const pill = ev.target && ev.target.closest ? ev.target.closest('.status-icon-pill') : null;
+      if (!pill) return;
+      ev.stopPropagation();
+      showStatusInspectPopover(pill);
+    });
   });
 
   document.getElementById('btnChestContinue').addEventListener('click', advanceToNextFloor);
   window.addEventListener('resize', () => { if (state.view === 'doors') drawStarMapEdges(); });
   document.getElementById('btnCloseReserve').addEventListener('click', () => document.getElementById('reserveModal').classList.remove('open'));
 
-  document.getElementById('enemyPassiveBadge').addEventListener('click', () => {
-    const e = state.enemy;
-    openInfoModal(`★ 敵方被動【${e.passiveName}】`, `<p class="modal-sub">${e.passiveDesc}</p>`);
-  });
+  const enemyPassiveEl = document.getElementById('enemyPassiveBadge');
+  if (enemyPassiveEl) {
+    enemyPassiveEl.addEventListener('click', openMonsterInspectModal);
+  }
 
   document.querySelectorAll('[data-codex-tab]').forEach(btn => {
     btn.addEventListener('click', () => { state.codexTab = btn.dataset.codexTab; renderCodex(); });
@@ -7170,13 +8051,13 @@
   document.getElementById('btnEventRoll').addEventListener('click', () => {
     if (state.eventRolled || state.eventType !== 'altar') return;
     openEnchantModal({
-      title: '🔮 古代附魔祭壇 — 免費 3 選 1 符文鍛造',
+      title: '古代附魔祭壇 — 免費 3 選 1 符文鍛造',
       sub: '選擇 1 張出戰卡牌注入古代符文能量（可覆蓋舊詞條，取消不消耗機會）：',
       costGold: 0,
       onComplete(cardObj, ench) {
         state.eventRolled = true;
         document.getElementById('btnEventRoll').disabled = true;
-        document.getElementById('eventResultBanner').textContent = `✨ 祭壇共鳴完成！已為【${CARD_DB[cardObj.id].name}】鑲嵌符文 ${ench.badge}！`;
+        document.getElementById('eventResultBanner').textContent = `祭壇共鳴完成！已為【${CARD_DB[cardObj.id].name}】鑲嵌符文 ${ench.name}！`;
         syncEventLeaveBtn();
         renderHudAndRelics();
         saveGameToStorage();
@@ -7227,8 +8108,8 @@
         sfx.playNope(); return;
       }
       openPurgeModal({
-        title: '🕯️ 紙箱怪驅魔服務 — 永久移除卡牌',
-        sub: `選擇 1 張卡牌（強烈建議優先移除💀詛咒卡），確認移除將消耗 💰 ${price}：`,
+        title: '紙箱怪驅魔服務 — 永久移除卡牌',
+        sub: `選擇 1 張卡牌（強烈建議優先移除詛咒卡），確認移除將消耗 ${price} 金幣：`,
         costGold: price,
         onComplete() {
           state.shopExorciseUsed = true;
@@ -7266,8 +8147,8 @@
     const price = getShopPrice(SHOP_SERVICES.enchantPrice || 45);
     if (state.gold < price || !state.deck.length) { sfx.playNope(); return; }
     openEnchantModal({
-      title: '🔮 紙箱怪符文鍛造台',
-      sub: `選擇 1 張出戰卡牌進行 3 選 1 詞條附魔（確認鑲嵌消耗 💰 ${price}，可覆蓋舊詞條）：`,
+      title: '紙箱怪符文鍛造台',
+      sub: `選擇 1 張出戰卡牌進行 3 選 1 詞條附魔（確認鑲嵌消耗 ${price} 金幣，可覆蓋舊詞條）：`,
       costGold: price,
       onComplete() {
         renderShop(); renderHudAndRelics(); saveGameToStorage();
@@ -7290,7 +8171,7 @@
   document.getElementById('btnCampEnchant').addEventListener('click', () => {
     if (state.phase !== 'camp' || !state.deck.some(c => CARD_DB[c.id].type !== 'curse')) return;
     openEnchantModal({
-      title: '✨ 營地符文附魔（免費鑲嵌）',
+      title: '營地符文附魔（免費鑲嵌）',
       sub: '免費選擇 1 張出戰卡牌，從隨機 3 個符文中擇一鑲嵌（可覆蓋舊詞條）：',
       costGold: 0,
       onComplete() { advanceToNextFloor(); }
@@ -7301,7 +8182,7 @@
     campPurgeBtn.addEventListener('click', () => {
       if (state.phase !== 'camp' || (state.deck.length + state.reserveDeck.length) <= 1) return;
       openPurgeModal({
-        title: '🧹 淨化篝火 — 免費永久移除卡牌',
+        title: '淨化篝火 — 免費永久移除卡牌',
         sub: '選擇 1 張詛咒卡或不需要的舊卡投入聖火徹底淨化（免費）：',
         costGold: 0,
         onComplete() { sfx.playUtility(); advanceToNextFloor(); }
@@ -7309,7 +8190,7 @@
     });
   }
 
-  function openPurgeModal({ title = '🧹 淨化移除卡牌', sub = '', costGold = 0, onComplete }) {
+  function openPurgeModal({ title = '淨化移除卡牌', sub = '', costGold = 0, onComplete }) {
     const totalCards = state.deck.length + state.reserveDeck.length;
     if (totalCards <= 1 || (costGold > 0 && state.gold < costGold)) {
       sfx.playNope();
@@ -7334,11 +8215,11 @@
       btn.dataset.theme = def.theme;
       btn.dataset.rarity = def.rarity || 'common';
       btn.style.minHeight = '170px';
-      const locBadge = item.zone === 'deck' ? `⚔️ 出戰位 ${item.idx + 1}` : '🎒 備用卡包';
+      const locBadge = item.zone === 'deck' ? `出戰位 ${item.idx + 1}` : '備用卡包';
       btn.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.68rem;font-weight:800;margin-bottom:2px;">
           <span style="color:#94A3B8;">${locBadge}</span>
-          <span style="color:${isCurse ? '#FDA4AF' : '#FFB800'};">${isCurse ? '💀 詛咒卡 · 建議淨化' : (costGold > 0 ? `💰 ${costGold} 移除` : '點擊移除')}</span>
+          <span style="color:${isCurse ? '#FDA4AF' : '#FFB800'};">${isCurse ? '詛咒卡 · 建議淨化' : (costGold > 0 ? `${coinHtml()} ${costGold} 移除` : '點擊移除')}</span>
         </div>
         ${renderCardInnerHtml(def, { upgraded: item.c.upgraded, enchantment: item.c.enchantment })}`;
       btn.addEventListener('click', () => {
@@ -7418,9 +8299,9 @@
     openInfoModal(
       '《喵喵勇者骰》玩法規則',
       `<ul style="line-height:1.85; color:#E2E8F0; padding-left:20px; margin:0;">
-        <li><strong>7 大特色元素師職業：</strong>涵蓋鐵壁貓騎士、星象貓占卜師、貓草煉金喵、🗡️影爪潛行喵、🎵呼嚕歌頌喵、⚗️貓薄荷藥師與🔮抓板鍛造喵（基礎骰 4 粒配 1 號自動魔導槽）。</li>
-        <li><strong>6 種元素奧術骰 ＋ ✨ 萬能骰：</strong>基本擲骰為 烈焰、冰霜、疾風、大地、聖光、暗影；透過技能、卡牌、貓咪寶物【星界魔方】或藥水獲得的【✨萬能骰】自動鎖定且可抵任意元素。</li>
-        <li><strong>新卡牌機制（領域／雙面／詛咒）：</strong>🌌 領域卡整場發光常駐、⇄ 雙面卡打出翻轉可於同回合再打一次、💀 詛咒卡需於營地【淨化篝火】或商店【驅魔服務】移除。</li>
+        <li><strong>7 大特色元素師職業：</strong>涵蓋鐵壁貓騎士、星象貓占卜師、貓草煉金喵、影爪潛行喵、呼嚕歌頌喵、貓薄荷藥師與抓板鍛造喵（基礎骰 4 粒配 1 號自動魔導槽）。</li>
+        <li><strong>6 種元素奧術骰 ＋ 萬能骰：</strong>基本擲骰為 烈焰、冰霜、疾風、大地、聖光、暗影；透過技能、卡牌、貓咪寶物【星界魔方】或藥水獲得的【萬能骰】自動鎖定且可抵任意元素。</li>
+        <li><strong>新卡牌機制（領域／雙面／詛咒）：</strong>領域卡整場發光常駐、⇄ 雙面卡打出翻轉可於同回合再打一次、詛咒卡需於營地【淨化篝火】或商店【驅魔服務】移除。</li>
         <li><strong>符文附魔與貓咖啡天賦：</strong>可於營地／商店／祭壇鑲嵌 8 種詞條，並以貓掌碎片點亮永久星座天賦！</li>
         <li><strong>${ALL_CARD_IDS.length} 張奧術卡牌 ＋ ${ALL_RELIC_IDS.length} 件貓咪寶物 ＋ ${MONSTER_TEMPLATES.length} 種魔物（雙 Boss 輪替）：</strong>含 4 種特殊 Plinko 毛線球彈珠（分裂／磁力／重裝）與 3 大互動奇遇！</li>
       </ul>`
@@ -7459,6 +8340,8 @@
     });
   }
 
+  const verEl = document.getElementById('tavernVersionTag');
+  if (verEl) verEl.textContent = APP_VERSION;
   syncMuteUi();
   syncSystemUiIcons();
   loadMeta();

@@ -965,7 +965,7 @@
   .reward-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-top: 12px; }
   .reward-grid .skill-card.playable::before,
   .deck-grid .skill-card.playable::before { content: "點擊選擇"; animation: none; }
-  #replaceNewCardBox .skill-card.playable::before { content: "✨ 新獲得卡牌"; animation: none; }
+  #replaceNewCardBox .skill-card.playable::before { content: "新獲得卡牌"; animation: none; }
   .relic-reward-banner {
     background: linear-gradient(135deg, rgba(255, 184, 0, 0.16), rgba(176, 38, 255, 0.18));
     border: 1px solid rgba(255, 184, 0, 0.55); border-radius: 14px; padding: 12px 14px;
@@ -3421,3 +3421,2787 @@ body.in-battle #handGrid {
 .settlement-banner-avatar { width: 64px; height: 64px; flex-shrink: 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.65)); }
 .settlement-banner-title { font-family: var(--font-myth); font-size: 1.05rem; font-weight: 900; color: #fff3d1; }
 .settlement-banner-sub { font-size: 0.78rem; color: #cbd5e1; margin-top: 3px; line-height: 1.4; }
+
+/* ================= V10 POLISH: GOLD GLOW, CAT-MONSTER GAP, ACHIEVEMENT GRID, 375 SHOP BAR, EXPANDED LOGO ================= */
+.modal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.modal-title-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+.track-step-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  display: block;
+}
+.inline-el-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  display: inline-block;
+}
+.plinko-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.achievement-claim-badge {
+  color: #ffd866;
+  font-weight: 900;
+  font-size: 0.72em;
+  margin-left: 2px;
+}
+
+/* 1. Achievements Page Grid & Card Layout */
+.achievement-modal-box {
+  max-width: 780px;
+}
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+  margin-top: 6px;
+}
+.achievement-card {
+  background: linear-gradient(165deg, rgba(22, 34, 54, 0.94), rgba(12, 19, 34, 0.98));
+  border: 1.5px solid rgba(215, 163, 72, 0.36);
+  border-radius: 12px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.achievement-card.claimable {
+  border-color: #ffd866;
+  background: linear-gradient(165deg, rgba(54, 41, 14, 0.92), rgba(20, 24, 38, 0.98));
+  box-shadow: 0 0 16px rgba(255, 216, 102, 0.34), inset 0 0 12px rgba(255, 216, 102, 0.1);
+}
+.achievement-card.claimed {
+  opacity: 0.78;
+  border-color: rgba(34, 197, 94, 0.42);
+}
+.achievement-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+.achievement-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(9, 14, 26, 0.85);
+  border: 1.5px solid rgba(215, 163, 72, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+}
+.achievement-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.achievement-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.achievement-name {
+  font-weight: 900;
+  font-size: 0.88rem;
+  color: #fff8e6;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.achievement-desc {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+.achievement-reward {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(176, 38, 255, 0.22);
+  border: 1px solid rgba(216, 180, 254, 0.55);
+  color: #f5d0fe;
+  font-size: 0.72rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.achievement-claim-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 0.76rem;
+}
+@media (max-width: 520px) {
+  .achievement-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* 2. Stronger Radiant Golden Glow for Playable Hand Cards */
+#handGrid .skill-card:not(.playable):not(.used) {
+  background: linear-gradient(180deg, #e7d8b8 0%, #cdb383 100%);
+  border-color: #6b4e27;
+  opacity: 0.66;
+  filter: saturate(0.62) brightness(0.84);
+  box-shadow: 0 2px 0 #261608;
+}
+#handGrid .skill-card.playable {
+  border: 2.5px solid #ffd84d !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 224, 102, 0.98),
+    0 0 18px rgba(255, 196, 0, 0.94),
+    0 0 32px rgba(255, 145, 0, 0.66),
+    inset 0 0 14px rgba(255, 244, 179, 0.62),
+    0 3px 0 #7c4a03 !important;
+  transform: translateY(-2px);
+  z-index: 3;
+  animation: playableGoldGlow 1.65s ease-in-out infinite !important;
+}
+@keyframes playableGoldGlow {
+  0%, 100% {
+    border-color: #ffd84d;
+    box-shadow:
+      0 0 0 2px rgba(255, 224, 102, 0.95),
+      0 0 16px rgba(255, 196, 0, 0.88),
+      0 0 28px rgba(255, 145, 0, 0.56),
+      inset 0 0 11px rgba(255, 244, 179, 0.48),
+      0 3px 0 #7c4a03;
+  }
+  50% {
+    border-color: #fff3a1;
+    box-shadow:
+      0 0 0 3px rgba(255, 243, 161, 1),
+      0 0 24px rgba(255, 210, 0, 1),
+      0 0 40px rgba(255, 138, 0, 0.82),
+      inset 0 0 16px rgba(255, 249, 204, 0.78),
+      0 3px 0 #7c4a03;
+  }
+}
+
+/* 3. Wider Cat-Monster Corridor Separation across All 5 Viewports */
+body.in-battle .battle-arena {
+  flex: 44 1 0;
+}
+body.in-battle .battle-zone-hand {
+  flex: 33 1 0;
+}
+body.in-battle .arena-top-bar {
+  padding: 5px 8px 1px;
+}
+body.in-battle .arena-enemy-hud {
+  padding: 0 8px;
+  gap: 2px;
+}
+body.in-battle .enemy-nameplate-box {
+  width: min(68%, 242px);
+}
+body.in-battle .arena-enemy-stage {
+  margin-top: 0;
+}
+body.in-battle .arena-enemy-avatar {
+  width: clamp(66px, 11.8dvh, 104px);
+  height: clamp(66px, 11.8dvh, 104px);
+}
+body.in-battle .arena-hero-stage {
+  bottom: -2px;
+}
+body.in-battle .arena-hero-back {
+  width: clamp(46px, 8.2dvh, 72px);
+  height: clamp(46px, 8.2dvh, 72px);
+}
+body.in-battle .battle-banner {
+  padding: 3px 8px;
+  font-size: 0.66rem;
+}
+
+@media (max-height: 700px) {
+  body.in-battle .battle-arena { flex: 42 1 0; }
+  body.in-battle .battle-zone-hand { flex: 34 1 0; }
+  body.in-battle .enemy-nameplate-box { width: min(74%, 248px); }
+  body.in-battle .arena-enemy-avatar {
+    width: clamp(48px, 8.2dvh, 58px);
+    height: clamp(48px, 8.2dvh, 58px);
+  }
+  body.in-battle .arena-hero-back {
+    width: clamp(36px, 6.2dvh, 44px);
+    height: clamp(36px, 6.2dvh, 44px);
+  }
+  body.in-battle .arena-hero-stage { bottom: -3px; }
+}
+
+/* 4. Expanded Screen (Duo 669x951 / Tablet) Logo Enlargement & Arena Polish */
+.tavern-logo-img {
+  max-width: min(92%, 340px);
+  max-height: 108px;
+}
+@media (min-width: 560px) {
+  .tavern-logo-img {
+    max-width: min(86%, 460px);
+    max-height: 162px;
+  }
+  body.in-battle .enemy-nameplate-box {
+    width: min(64%, 296px);
+  }
+  body.in-battle .arena-enemy-avatar {
+    width: clamp(86px, 13.2dvh, 118px);
+    height: clamp(86px, 13.2dvh, 118px);
+  }
+  body.in-battle .arena-hero-back {
+    width: clamp(60px, 9.0dvh, 82px);
+    height: clamp(60px, 9.0dvh, 82px);
+  }
+}
+
+/* 5. 375px Shop & Non-Battle Top Bar Clean Wrapping */
+@media (max-width: 440px) {
+  .top-bar {
+    padding: 6px 7px;
+    gap: 5px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .brand {
+    width: 100%;
+    gap: 4px;
+    align-items: center;
+    row-gap: 4px;
+  }
+  .brand-title {
+    font-size: 0.8rem;
+    margin-right: auto;
+  }
+  .hud-pill {
+    padding: 2px 6px;
+    font-size: 0.64rem;
+    gap: 3px;
+  }
+  .top-actions {
+    width: 100%;
+    gap: 3px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .top-actions .btn-chip {
+    min-height: 26px;
+    padding: 2px 5px;
+    font-size: 0.62rem;
+    gap: 3px;
+  }
+  .top-actions .btn-icon-chip {
+    min-width: 25px;
+    min-height: 25px;
+    padding: 2px 3px;
+  }
+  .shop-counter-hero {
+    height: clamp(166px, 45vw, 192px);
+  }
+  .shop-plaque-header {
+    top: 4px;
+    right: 6px;
+    width: min(148px, 43%);
+  }
+  .shop-plaque-title {
+    font-size: 0.67rem;
+  }
+  .shop-speech-bubble {
+    right: 6px;
+    bottom: 5px;
+    max-width: 66%;
+    padding: 4px 7px;
+  }
+  .shop-bubble-avatar {
+    width: 32px;
+    height: 32px;
+  }
+  .shop-bubble-title {
+    font-size: 0.7rem;
+  }
+  .shop-bubble-gold {
+    font-size: 0.68rem;
+  }
+}
+@media (max-width: 390px) {
+  .brand-title {
+    flex-basis: 100%;
+    font-size: 0.78rem;
+  }
+  .top-actions {
+    gap: 3px;
+  }
+  .top-actions .btn-chip {
+    padding: 2px 4px;
+    font-size: 0.59rem;
+    gap: 2px;
+    min-height: 25px;
+  }
+  .top-actions .btn-icon-chip {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 2px;
+  }
+  .top-actions .ui-icon-img {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* 6. Subtle Corner Version Tag in Tavern (synced with sw.js CACHE_NAME) */
+.tavern-stage {
+  position: relative;
+}
+.tavern-version-tag {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 6;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: rgba(255, 243, 176, 0.72);
+  background: rgba(10, 15, 28, 0.52);
+  border: 1px solid rgba(215, 163, 72, 0.3);
+  border-radius: 999px;
+  padding: 1px 7px;
+  line-height: 1.45;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ================= V10 VISUAL FUSION: LIGHTING, GROUND SHADOWS, AO RIM, CARD/UI HARMONY ================= */
+/* Particle overlay sits cleanly above views; elevates gracefully during victory gold shower */
+#dustCanvas {
+  z-index: 3;
+  transition: opacity 0.25s ease;
+}
+body.fx-victory-active #dustCanvas {
+  z-index: 1200;
+}
+
+/* A. Battle Arena Act Color-Temperature & Depth Vignette Integration */
+.battle-arena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    linear-gradient(180deg, rgba(10, 18, 34, 0.36) 0%, transparent 22%, transparent 72%, rgba(10, 14, 24, 0.55) 100%),
+    radial-gradient(ellipse at 50% 48%, transparent 45%, rgba(6, 10, 22, 0.42) 100%);
+}
+body.in-battle.act-1 .battle-arena::before {
+  background:
+    linear-gradient(180deg, rgba(14, 28, 48, 0.38) 0%, transparent 22%, transparent 70%, rgba(12, 20, 34, 0.56) 100%),
+    radial-gradient(ellipse at 50% 52%, rgba(147, 197, 253, 0.06) 0%, rgba(8, 15, 28, 0.42) 100%);
+}
+body.in-battle.act-2 .battle-arena::before {
+  background:
+    linear-gradient(180deg, rgba(28, 16, 20, 0.4) 0%, transparent 24%, transparent 70%, rgba(18, 12, 16, 0.58) 100%),
+    radial-gradient(ellipse at 50% 52%, rgba(251, 146, 60, 0.08) 0%, rgba(14, 9, 18, 0.44) 100%);
+}
+body.in-battle.act-3 .battle-arena::before {
+  background:
+    linear-gradient(180deg, rgba(22, 12, 42, 0.42) 0%, transparent 24%, transparent 70%, rgba(12, 8, 26, 0.62) 100%),
+    radial-gradient(ellipse at 50% 52%, rgba(168, 85, 247, 0.1) 0%, rgba(8, 6, 20, 0.48) 100%);
+}
+
+/* Sprite Cutout Anti-Fringe AO Rim + Act-Matched Ambient Color Harmony */
+.arena-enemy-avatar img,
+.arena-hero-back img {
+  filter: drop-shadow(0 0 1px rgba(10, 14, 24, 0.78)) drop-shadow(0 4px 6px rgba(6, 10, 20, 0.58));
+}
+body.in-battle.act-1 .arena-enemy-avatar {
+  filter: saturate(0.95) brightness(0.99) drop-shadow(0 6px 9px rgba(14, 28, 50, 0.62));
+}
+body.in-battle.act-1 .arena-hero-back {
+  filter: saturate(0.96) drop-shadow(0 5px 8px rgba(14, 28, 50, 0.68));
+}
+body.in-battle.act-2 .arena-enemy-avatar {
+  filter: sepia(0.08) saturate(1.04) drop-shadow(0 6px 10px rgba(34, 16, 8, 0.66));
+}
+body.in-battle.act-2 .arena-hero-back {
+  filter: sepia(0.07) saturate(1.03) drop-shadow(0 5px 9px rgba(34, 16, 8, 0.7));
+}
+body.in-battle.act-3 .arena-enemy-avatar {
+  filter: contrast(1.04) saturate(1.06) drop-shadow(0 6px 12px rgba(48, 16, 78, 0.72));
+}
+body.in-battle.act-3 .arena-hero-back {
+  filter: contrast(1.03) drop-shadow(0 5px 10px rgba(42, 16, 72, 0.74));
+}
+
+/* Grounded Two-Layer Contact Shadows for Monster & Cat Hero */
+.enemy-ground-shadow {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(66px, 13.5dvh, 114px);
+  height: 15px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(5, 8, 16, 0.72) 0%, rgba(8, 12, 24, 0.42) 48%, transparent 76%);
+  pointer-events: none;
+  z-index: -1;
+}
+.hero-ground-aura {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(58px, 11.2dvh, 94px);
+  height: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 52%, rgba(5, 9, 18, 0.76) 0%, rgba(10, 18, 32, 0.44) 48%, rgba(56, 189, 248, 0.22) 68%, transparent 82%);
+  z-index: -1;
+}
+
+/* B. Enemy Nameplate & HP Bar Precision Fit + Cohesive Wood-Bronze Meta Pills */
+.enemy-nameplate-box .combatant-name {
+  top: 12%;
+  left: 22%;
+  width: 56%;
+  height: 30%;
+  line-height: 1;
+  font-size: clamp(0.68rem, 2.4vw, 0.86rem);
+  letter-spacing: 0.3px;
+}
+.enemy-nameplate-box .enemy-hp-wrap {
+  top: 51%;
+  left: 11.5%;
+  width: 77%;
+  height: 24%;
+  display: block;
+  border: 1px solid rgba(255, 224, 150, 0.22);
+}
+.enemy-nameplate-box .enemy-hp-wrap .hp-text {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  line-height: 1;
+  font-size: clamp(0.56rem, 1.8vw, 0.66rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.arena-enemy-meta-row {
+  margin-top: -1px;
+  gap: 4px;
+}
+.arena-enemy-meta-row .combatant-role,
+.weakness-pill {
+  background: linear-gradient(180deg, rgba(24, 19, 16, 0.9), rgba(13, 12, 14, 0.94)) !important;
+  border: 1px solid rgba(201, 148, 62, 0.68);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 232, 168, 0.16);
+}
+
+/* C. Card Art & Parchment Frame Seamless Recessed Integration */
+.card-art-stage {
+  position: relative;
+  border: 1.5px solid rgba(114, 74, 30, 0.82);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1b130c;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 248, 224, 0.72);
+}
+.card-art-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 9px rgba(24, 13, 5, 0.58),
+    inset 0 -3px 6px rgba(34, 18, 6, 0.36),
+    inset 0 1px 0 rgba(255, 236, 186, 0.28);
+}
+.card-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.03) saturate(1.04);
+}
+.card-desc-well {
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.82), rgba(244, 229, 198, 0.86));
+  border: 1px solid rgba(138, 100, 50, 0.28);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 2px rgba(74, 45, 16, 0.12);
+}
+.card-cond-pill {
+  background: linear-gradient(180deg, #ead6b0, #d8bc89);
+  border: 1px solid rgba(122, 82, 34, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 226, 0.65);
+}
+
+/* D. Tavern Screen Warm Hearth Lighting, Golden Selected Card & Grounded Books */
+.tavern-stage {
+  border-color: rgba(215, 163, 72, 0.68);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.72),
+    inset 0 0 42px rgba(20, 12, 6, 0.52),
+    inset 0 1px 0 rgba(255, 232, 168, 0.24);
+}
+.tavern-logo-img {
+  filter:
+    drop-shadow(0 0 1px rgba(20, 11, 4, 0.88))
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78))
+    drop-shadow(0 0 22px rgba(255, 188, 66, 0.28));
+}
+.class-card {
+  background: linear-gradient(180deg, #fbf0d9 0%, #ecd6ae 100%);
+  border: 2px solid #9e733b;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 250, 236, 0.85);
+}
+.class-card.selected {
+  border: 2.5px solid #ffd84d !important;
+  box-shadow:
+    0 0 0 2px rgba(255, 224, 102, 0.92),
+    0 0 24px rgba(255, 180, 32, 0.48),
+    0 8px 20px rgba(0, 0, 0, 0.55),
+    inset 0 0 14px rgba(255, 244, 179, 0.45) !important;
+}
+.class-card.selected::after {
+  background: linear-gradient(180deg, #ffe27a, #d99116) !important;
+  color: #2c1502 !important;
+  border: 1px solid #fff3c4 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+}
+.tavern-book-btn {
+  background: linear-gradient(180deg, rgba(44, 28, 16, 0.76), rgba(22, 14, 9, 0.9));
+  border-color: rgba(215, 163, 72, 0.46);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 232, 168, 0.16);
+}
+.tavern-book-btn img {
+  filter: drop-shadow(0 0 1px rgba(18, 10, 4, 0.8)) drop-shadow(0 5px 5px rgba(0, 0, 0, 0.74));
+}
+
+/* E. Sanctuary Doors Grounding, AO Rim & Subtle Floor Light Spill */
+.room-door {
+  position: absolute;
+}
+.room-door::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  width: 78%;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(6, 10, 18, 0.76) 0%, transparent 74%);
+  pointer-events: none;
+  z-index: -1;
+}
+.room-door .door-arch-img {
+  filter: drop-shadow(0 0 1px rgba(10, 14, 24, 0.85)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65));
+}
+.room-door.door-type-monster .door-arch-img,
+.room-door.door-type-elite .door-arch-img,
+.room-door.door-type-boss .door-arch-img {
+  filter: drop-shadow(0 0 1px rgba(14, 10, 16, 0.85)) drop-shadow(0 0 10px rgba(244, 63, 94, 0.34)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65));
+}
+.room-door.door-type-event .door-arch-img {
+  filter: drop-shadow(0 0 1px rgba(14, 10, 24, 0.85)) drop-shadow(0 0 11px rgba(168, 85, 247, 0.42)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65));
+}
+.room-door.door-type-shop .door-arch-img {
+  filter: drop-shadow(0 0 1px rgba(20, 14, 6, 0.85)) drop-shadow(0 0 11px rgba(251, 191, 36, 0.4)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65));
+}
+.room-door.door-type-chest .door-arch-img {
+  filter: drop-shadow(0 0 1px rgba(8, 16, 26, 0.85)) drop-shadow(0 0 11px rgba(56, 189, 248, 0.42)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65));
+}
+.room-door.door-type-camp .door-arch-img {
+  filter: drop-shadow(0 0 1px rgba(16, 14, 8, 0.85)) drop-shadow(0 0 11px rgba(52, 211, 153, 0.36)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65));
+}
+.room-hero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  width: 68%;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(6, 10, 20, 0.72) 0%, transparent 76%);
+  pointer-events: none;
+  z-index: -1;
+}
+.room-hero img {
+  filter: drop-shadow(0 0 1px rgba(10, 14, 24, 0.82));
+}
+.map-nav-hint {
+  background: linear-gradient(180deg, rgba(32, 24, 18, 0.9), rgba(18, 16, 20, 0.94));
+  border: 1.5px solid rgba(215, 163, 72, 0.5);
+  color: #fdecc8;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+}
+
+/* F. Shop Counter Seamless Atmospheric Blend */
+.shop-counter-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(16, 10, 6, 0.16) 0%, transparent 35%, rgba(16, 10, 6, 0.42) 100%);
+  z-index: 1;
+}
+.shop-bubble-avatar img {
+  filter: drop-shadow(0 0 1px rgba(24, 14, 6, 0.7));
+}
+
+/* ================= V11 BATTLE UI (APPROVED MOCKUP: DIAGONAL ARENA, FULL-SCREEN INTRO, ICON STATUSES, RICH CONSOLE, SEQUENTIAL BOUNCING DICE; PRESERVES CRISP PARCHMENT HAND CARDS) ================= */
+
+/* 0. Monster Facing Flip Helper (verified per-sprite whitelist only) */
+.meowney-sprite.monster-flip-x {
+  transform: scaleX(-1);
+}
+
+/* 1. Strict 55 / 25 / 12 / 8 Zone Cadence */
+#viewBattle {
+  position: relative;
+}
+body.in-battle .battle-arena {
+  flex: 55 1 0 !important;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 !important;
+}
+body.in-battle .battle-zone-hand {
+  flex: 25 1 0 !important;
+  min-height: 0;
+  padding: 3px 5px;
+  border-width: 5px;
+  border-color: #7c5223;
+  background: linear-gradient(180deg, #2b1a0d 0%, #1d1108 100%);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 224, 152, 0.2);
+}
+body.in-battle #handGrid {
+  gap: 4px;
+  padding-top: 1px;
+  height: 100%;
+}
+body.in-battle #handGrid .skill-card {
+  padding: 2px 4px 2px;
+  border-radius: 8px;
+}
+body.in-battle #handGrid .card-top-bar {
+  margin: -3px -3px 0;
+  padding: 2px 12px 3px;
+}
+body.in-battle #handGrid .card-art-stage {
+  height: clamp(16px, 3.0dvh, 30px) !important;
+}
+body.in-battle .card-desc-well {
+  font-size: clamp(0.51rem, 1.35vw, 0.63rem);
+  line-height: 1.12;
+  padding: 1px 3px;
+}
+body.in-battle .battle-zone-dice {
+  flex: 12 1 0 !important;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  background:
+    linear-gradient(180deg, #321d0e 0%, #201208 55%, #160c05 100%);
+  border-top: 2px solid #9c6c2d;
+  border-bottom: 1.5px solid rgba(18, 10, 4, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 152, 0.22);
+}
+body.in-battle .battle-bottom-hud {
+  flex: 8 1 0 !important;
+  min-height: 52px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(180deg, #3c2514 0%, #26160b 52%, #190e06 100%) !important;
+  border-top: 2px solid #b88435 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 166, 0.28),
+    inset 0 -3px 10px rgba(0, 0, 0, 0.65);
+}
+body.in-battle .bottom-hud-main {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* 2. Carved Oak & Antique-Bronze Top Bar (Matching Approved Mockup) */
+body.in-battle .arena-top-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px 8px;
+  min-height: 36px;
+  flex-shrink: 0;
+  background:
+    linear-gradient(180deg, rgba(62, 38, 20, 0.96) 0%, rgba(36, 21, 10, 0.98) 100%);
+  border-bottom: 2px solid #b58034;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 228, 166, 0.25);
+}
+.arena-wood-pill,
+.arena-gold-pill,
+.arena-progress-dots,
+.arena-turn-badge {
+  background: linear-gradient(180deg, rgba(24, 14, 7, 0.92), rgba(14, 8, 4, 0.96)) !important;
+  border: 1.5px solid #a97834 !important;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.72),
+    0 1px 0 rgba(255, 226, 156, 0.2);
+}
+.arena-speed-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  min-height: 25px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #fde68a;
+  cursor: pointer;
+}
+.arena-speed-btn.is-2x {
+  border-color: #ffd84d !important;
+  color: #fffbeb;
+  box-shadow: 0 0 8px rgba(255, 204, 51, 0.45), inset 0 1px 4px rgba(255, 204, 51, 0.25);
+}
+.arena-speed-btn .ui-icon-img {
+  width: 13px;
+  height: 13px;
+}
+.arena-progress-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 9px;
+  min-height: 24px;
+  flex-shrink: 0;
+}
+.arena-prog-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b2a1c, #18100a);
+  border: 1.2px solid rgba(196, 150, 78, 0.55);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.arena-prog-dot.is-elite {
+  border-radius: 2px;
+  transform: rotate(45deg);
+  border-color: #f472b6;
+}
+.arena-prog-dot.is-boss {
+  width: 10px;
+  height: 10px;
+  border-color: #fb7185;
+  background: radial-gradient(circle, #9f1239, #4c0519);
+}
+.arena-prog-dot.done {
+  background: radial-gradient(circle at 32% 30%, #ffe88a, #d18a1a);
+  border-color: #fff3c4;
+  box-shadow: 0 0 4px rgba(255, 204, 51, 0.55);
+}
+.arena-prog-dot.now {
+  background: radial-gradient(circle at 32% 30%, #ffffff, #ffd43b 65%, #d97706);
+  border-color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 216, 77, 0.95);
+  transform: scale(1.25);
+}
+.arena-prog-dot.is-elite.now {
+  transform: rotate(45deg) scale(1.22);
+}
+.arena-gold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  min-height: 24px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #fde68a;
+  flex-shrink: 0;
+}
+.arena-gold-pill img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+.arena-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+body.in-battle .arena-gear-btn {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #52351b, #2b190b);
+  border: 1.5px solid #b58034;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 170, 0.25), 0 2px 4px rgba(0, 0, 0, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+body.in-battle .arena-gear-btn img {
+  width: 16px;
+  height: 16px;
+}
+body.in-battle .arena-turn-badge {
+  padding: 2px 8px;
+  min-height: 25px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.66rem;
+  font-weight: 900;
+  color: #fef3c7;
+  letter-spacing: 0.3px;
+  background: linear-gradient(180deg, #5a3a1e, #2d1a0c) !important;
+}
+
+/* 3. Diagonal Battle Arena Stage (Upper-Right Monster vs Lower-Left Hero + Rune Ring) */
+body.in-battle .arena-combat-stage {
+  position: relative !important;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: block !important;
+  padding: 0 !important;
+  overflow: hidden;
+  z-index: 10;
+}
+.arena-combat-stage::before {
+  display: none !important;
+}
+.arena-rune-floor {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(88%, 370px);
+  height: 54%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 214, 126, 0.22);
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 218, 138, 0.1) 0%, rgba(26, 18, 12, 0.16) 56%, transparent 78%);
+  box-shadow:
+    0 0 26px rgba(255, 198, 92, 0.12),
+    inset 0 0 24px rgba(255, 208, 118, 0.12);
+  pointer-events: none;
+  z-index: 1;
+}
+.arena-rune-floor::after {
+  content: "";
+  position: absolute;
+  inset: 12% 10%;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 224, 150, 0.24);
+  pointer-events: none;
+}
+
+/* Ornate Antique-Bronze HP Bars (Crimson Enemy / Emerald Hero) */
+.ornate-hp-frame {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 2px 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c99442 0%, #6f4818 52%, #b57e2d 100%);
+  box-shadow:
+    0 2px 7px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 240, 196, 0.45);
+}
+.ornate-hp-frame .hp-endcap {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, #ffe799, #9b641d);
+  border: 1px solid #3c2208;
+  transform: translateY(-50%) rotate(45deg);
+  z-index: 4;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.ornate-hp-frame .hp-endcap.left { left: -4px; }
+.ornate-hp-frame .hp-endcap.right { right: -4px; }
+.ornate-hp-frame .hp-bar-wrap,
+.ornate-hp-frame .enemy-hp-wrap,
+.ornate-hp-frame .player-hp-bar {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  height: 15px !important;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1b0f0a, #2b1810);
+  border: 1px solid rgba(30, 15, 6, 0.9);
+  display: block !important;
+}
+.ornate-hp-frame .hp-bar-fill.enemy {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 60%, #7f1d1d 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 200, 200, 0.45);
+}
+.ornate-hp-frame .hp-bar-fill.player {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 58%, #14532d 100%);
+  box-shadow: inset 0 1px 0 rgba(220, 255, 232, 0.45);
+}
+.ornate-hp-frame .hp-text {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.7);
+  line-height: 1;
+}
+
+/* UPPER-RIGHT MONSTER UNIT */
+.arena-enemy-unit {
+  position: absolute;
+  top: clamp(8px, 1.8dvh, 18px);
+  right: clamp(10px, 3.8vw, 28px);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(152px, 44vw, 208px);
+}
+.arena-enemy-hud {
+  width: 100% !important;
+  max-width: 186px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch !important;
+  cursor: pointer;
+  pointer-events: auto !important;
+  z-index: 15;
+  margin-bottom: 3px;
+}
+.enemy-shield-subbar {
+  width: 78%;
+  height: 4px;
+  margin: 2px auto 0;
+  border-radius: 999px;
+  background: rgba(10, 16, 28, 0.85);
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  overflow: hidden;
+}
+.enemy-shield-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #bae6fd);
+  transition: width 0.25s ease;
+}
+.arena-enemy-statuses {
+  width: 100%;
+  max-width: 186px;
+  justify-content: flex-end;
+  margin-bottom: 2px;
+  z-index: 16;
+}
+body.in-battle .arena-enemy-stage {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer;
+  pointer-events: auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease;
+}
+body.in-battle .arena-enemy-stage:active {
+  transform: scale(0.96) !important;
+}
+body.in-battle .arena-enemy-avatar {
+  width: clamp(106px, 17.5dvh, 152px) !important;
+  height: clamp(106px, 17.5dvh, 152px) !important;
+}
+body.in-battle .arena-enemy-stage .enemy-ground-shadow {
+  bottom: -2px;
+  width: clamp(92px, 16dvh, 144px);
+  height: 18px;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(6, 4, 10, 0.76) 0%, rgba(10, 7, 14, 0.44) 50%, transparent 76%);
+}
+
+/* LOWER-LEFT HERO CAT UNIT (HP Bar Under Feet, Tap Cat -> Relics) */
+.arena-hero-unit {
+  position: absolute;
+  left: clamp(10px, 3.6vw, 28px);
+  bottom: clamp(6px, 1.4dvh, 14px);
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(148px, 42vw, 196px);
+}
+body.in-battle .arena-hero-stage {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  cursor: pointer;
+  pointer-events: auto !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease;
+}
+body.in-battle .arena-hero-stage:active {
+  transform: scale(0.96) !important;
+}
+body.in-battle .arena-hero-back {
+  width: clamp(78px, 12.6dvh, 112px) !important;
+  height: clamp(78px, 12.6dvh, 112px) !important;
+}
+body.in-battle .arena-hero-stage .hero-ground-aura {
+  bottom: 0;
+  width: clamp(74px, 12.4dvh, 110px);
+  height: 16px;
+  background:
+    radial-gradient(ellipse at 50% 52%, rgba(6, 4, 10, 0.78) 0%, rgba(12, 8, 14, 0.44) 48%, rgba(255, 206, 98, 0.24) 68%, transparent 84%);
+}
+.hero-relic-cue {
+  position: absolute;
+  right: -8px;
+  bottom: 4px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(46, 28, 12, 0.94), rgba(22, 13, 6, 0.96));
+  border: 1.2px solid #d49d43;
+  color: #fde68a;
+  font-size: 0.56rem;
+  font-weight: 900;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+.hero-relic-cue img {
+  width: 11px;
+  height: 11px;
+}
+body.in-battle .hero-floor-pips {
+  margin-top: -4px;
+  min-height: 4px;
+}
+.hero-foot-hud {
+  width: 100%;
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+.hero-shield-subbar {
+  width: 78%;
+  height: 5px !important;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgba(12, 18, 30, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  overflow: hidden;
+}
+.hero-shield-subbar .rage-bar-fill {
+  background: linear-gradient(90deg, #38bdf8, #7dd3fc) !important;
+}
+.arena-hero-statuses {
+  width: 100%;
+  justify-content: flex-start;
+  padding-left: 4px;
+  margin-top: 3px;
+  z-index: 16;
+}
+
+/* LOWER-RIGHT OPEN CORNER: Sculpted Antique-Gold "結束回合" Button */
+.arena-end-turn-btn {
+  position: absolute;
+  right: clamp(10px, 3vw, 18px);
+  bottom: clamp(8px, 1.5dvh, 14px);
+  z-index: 18;
+  min-width: clamp(92px, 26vw, 118px);
+  min-height: clamp(32px, 4.4dvh, 40px);
+  padding: 5px 14px;
+  border-radius: 10px;
+  border: 2px solid #e0aa4b;
+  background:
+    linear-gradient(180deg, #9c6826 0%, #683e12 52%, #4a2a0a 100%);
+  color: #fff6dc;
+  font-family: var(--font-ui);
+  font-size: clamp(0.76rem, 2.3vw, 0.9rem);
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.88);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 236, 178, 0.55),
+    inset 0 -2px 5px rgba(24, 11, 2, 0.65);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+.arena-end-turn-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow:
+    0 0 14px rgba(255, 200, 76, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 244, 204, 0.7);
+}
+.arena-end-turn-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.arena-end-turn-btn:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.5);
+  cursor: default;
+}
+
+/* 4. Icon + Stack Count ONLY Status Pills & Floating Detail Popover */
+.status-icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+}
+.status-icon-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #3c2614, #170e07);
+  border: 1.5px solid #c99440;
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 232, 172, 0.3);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.status-icon-pill:hover,
+.status-icon-pill:active {
+  transform: scale(1.14);
+  border-color: #ffe27a;
+}
+.status-icon-pill img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  display: block;
+}
+.status-icon-pill .status-icon-count {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #140c06;
+  border: 1px solid #d49e46;
+  color: #fff9e6;
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 900;
+  line-height: 12px;
+  text-align: center;
+  text-shadow: 0 1px 1px #000;
+}
+.status-icon-pill.status-block { border-color: #60a5fa; }
+.status-icon-pill.status-poison { border-color: #4ade80; }
+.status-icon-pill.status-vuln { border-color: #fb7185; }
+.status-icon-pill.status-weak { border-color: #c084fc; }
+.status-icon-pill.status-frozen { border-color: #38bdf8; }
+
+.status-inspect-popover {
+  position: absolute;
+  z-index: 80;
+  display: none;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(38, 24, 14, 0.97), rgba(20, 12, 7, 0.98));
+  border: 1.5px solid #d49e46;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 232, 172, 0.25);
+  color: #f8ebd2;
+  pointer-events: auto;
+}
+.status-inspect-popover.open {
+  display: block;
+  animation: popInSoft 0.16s ease-out;
+}
+@keyframes popInSoft {
+  from { opacity: 0; transform: translateY(4px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.status-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.status-pop-head img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.status-pop-title {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #fde68a;
+}
+.status-pop-val {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(212, 158, 70, 0.2);
+  border: 1px solid rgba(212, 158, 70, 0.55);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #fffbeb;
+}
+.status-pop-desc {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #e7dcc8;
+}
+
+/* Transient Battle Toast Banner (upper-left open diagonal corner, clear of enemy HP bar) */
+body.in-battle .battle-banner {
+  position: absolute !important;
+  left: 10px;
+  top: 42px;
+  transform: translateY(-6px);
+  z-index: 26;
+  max-width: min(49%, 220px);
+  padding: 4px 10px !important;
+  margin: 0 !important;
+  border-radius: 10px;
+  background: rgba(18, 12, 8, 0.86) !important;
+  border: 1px solid rgba(212, 158, 70, 0.52);
+  color: #fef3c7;
+  font-size: 0.64rem !important;
+  line-height: 1.3;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.in-battle .battle-banner.visible {
+  opacity: 0.92;
+  transform: translateY(0);
+}
+
+/* 5. Unified Carved Oak Dice Trough + Seated Bouncing / Tumbling / Element-Lit Dice */
+.dice-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 2vw, 11px);
+  width: min(96%, 372px);
+  margin: 0 auto;
+  background:
+    linear-gradient(180deg, rgba(28, 15, 6, 0.55) 0%, rgba(16, 9, 3, 0.72) 100%),
+    url('assets/ui-dice-trough.png') center / 100% 100% no-repeat;
+  border: 2px solid #c58f3c;
+  border-radius: 14px;
+  padding: 5px 10px 6px;
+  box-shadow:
+    inset 0 5px 12px rgba(6, 3, 1, 0.88),
+    inset 0 -1px 0 rgba(255, 226, 156, 0.28),
+    0 3px 10px rgba(0, 0, 0, 0.7);
+}
+.die-btn {
+  position: relative;
+  width: clamp(40px, 6.2dvh, 52px);
+  height: clamp(40px, 6.2dvh, 52px);
+  padding: 3px;
+  background: radial-gradient(circle at 50% 62%, rgba(32, 18, 8, 0.86), rgba(10, 5, 2, 0.96));
+  border: 1.8px solid rgba(206, 152, 68, 0.68);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 228, 162, 0.25);
+  overflow: visible;
+  transition: transform 0.14s ease, filter 0.16s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+}
+.die-glow-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 11px;
+  pointer-events: none;
+  opacity: 0;
+  border: 1.5px solid var(--die-glow, #ffd84d);
+  box-shadow: 0 0 10px var(--die-glow, #ffd84d), inset 0 0 8px var(--die-glow, #ffd84d);
+  transition: opacity 0.25s ease;
+}
+.die-btn.die-elem-lit .die-glow-ring {
+  opacity: 0.48;
+}
+.die-btn.die-elem-lit {
+  border-color: var(--die-glow, #e0a84b);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.82),
+    0 0 8px color-mix(in srgb, var(--die-glow, #ffd84d) 42%, transparent);
+}
+.die-btn .die-svg,
+.die-btn .die-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.78));
+  transition: filter 0.16s ease, transform 0.14s ease;
+}
+.die-btn:hover:not(:disabled):not(.locked) {
+  transform: translateY(-2px);
+}
+
+/* Locked dice: greyed, sunken inside wooden slot, 100% motionless on reroll */
+.die-btn.locked {
+  background: radial-gradient(circle at 50% 50%, rgba(22, 24, 30, 0.94), rgba(10, 12, 16, 0.99));
+  border-color: rgba(148, 163, 184, 0.52) !important;
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.95) !important;
+  transform: translateY(1px) scale(0.93) !important;
+  animation: none !important;
+}
+.die-btn.locked .die-glow-ring {
+  opacity: 0 !important;
+  animation: none !important;
+}
+.die-btn.locked .die-svg,
+.die-btn.locked .die-img {
+  filter: grayscale(0.88) brightness(0.66) contrast(0.92) !important;
+  opacity: 0.78;
+  animation: none !important;
+}
+.die-lock-overlay {
+  position: absolute;
+  z-index: 3;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.88));
+}
+
+/* Bouncing & Tumbling Roll Animation inside Trough (unlocked dice only) */
+.die-btn.rolling-bounce {
+  z-index: 6;
+  border-color: rgba(255, 224, 130, 0.78);
+  animation: dieTroughBounce 0.24s ease-in-out infinite alternate;
+  animation-delay: calc(var(--die-idx, 0) * -0.055s);
+}
+.die-btn.rolling-bounce .die-img {
+  animation: dieTumbleSpin 0.22s linear infinite;
+}
+@keyframes dieTroughBounce {
+  0%   { transform: translateY(1px) scale(1.04, 0.92) rotate(-7deg); }
+  50%  { transform: translateY(-9px) scale(0.96, 1.07) rotate(6deg); }
+  100% { transform: translateY(-3px) scale(1.02, 0.98) rotate(-4deg); }
+}
+@keyframes dieTumbleSpin {
+  0%   { transform: rotate(0deg) scale(0.96); filter: brightness(1.12); }
+  50%  { transform: rotate(16deg) scale(1.04); filter: brightness(1.28); }
+  100% { transform: rotate(-14deg) scale(0.97); filter: brightness(1.1); }
+}
+
+/* Sequential Stop Landing Squash + Radiant Element Light-Up */
+.die-btn.die-landed {
+  z-index: 5;
+  animation: dieTroughLand 0.34s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+}
+.die-btn.die-landed .die-glow-ring {
+  animation: dieElemBurst 0.44s ease-out forwards;
+}
+.die-btn.die-landed .die-img {
+  filter: drop-shadow(0 0 8px var(--die-glow, #ffd84d)) brightness(1.22);
+}
+@keyframes dieTroughLand {
+  0%   { transform: translateY(-8px) scale(0.94, 1.08); }
+  42%  { transform: translateY(2px) scale(1.12, 0.86); }
+  72%  { transform: translateY(-2px) scale(0.98, 1.03); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes dieElemBurst {
+  0%   { opacity: 1; transform: scale(0.92); box-shadow: 0 0 18px var(--die-glow, #ffd84d), inset 0 0 14px var(--die-glow, #ffd84d); }
+  55%  { opacity: 0.95; transform: scale(1.1); box-shadow: 0 0 22px var(--die-glow, #ffd84d), inset 0 0 10px var(--die-glow, #ffd84d); }
+  100% { opacity: 0.5; transform: scale(1); box-shadow: 0 0 9px var(--die-glow, #ffd84d), inset 0 0 6px var(--die-glow, #ffd84d); }
+}
+
+/* 6. Rich Carved Oak Bottom Console (2 Circular Skills | Potions + Spellbook | 3D Reroll Die) */
+.bottom-skills-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+body.in-battle .bottom-skills-group .skill-btn {
+  position: relative;
+  width: clamp(42px, 6.2dvh, 52px);
+  height: clamp(42px, 6.2dvh, 52px);
+  padding: 3px;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 30% 25%, #8b5b24, #3d240d 65%, #1d1006);
+  border: 2.2px solid #d7a348;
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.72),
+    inset 0 2px 3px rgba(255, 236, 178, 0.42),
+    inset 0 -2px 5px rgba(18, 9, 2, 0.8);
+  overflow: visible;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+body.in-battle .bottom-skills-group .skill-btn.is-ready {
+  box-shadow:
+    0 0 12px rgba(255, 200, 72, 0.42),
+    0 3px 9px rgba(0, 0, 0, 0.72),
+    inset 0 2px 4px rgba(255, 240, 188, 0.55);
+}
+body.in-battle .bottom-skills-group .skill-btn .skill-btn-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+body.in-battle .bottom-skills-group .skill-btn.is-cooling .skill-btn-icon {
+  filter: grayscale(0.72) brightness(0.6);
+}
+body.in-battle .bottom-skills-group .skill-cd-pill {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #1b1109;
+  border: 1.5px solid #e0a84b;
+  color: #fff3c4;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Center Recessed Potions & Leather Spellbook Tray */
+.bottom-utility-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(20, 11, 5, 0.9), rgba(12, 7, 3, 0.96));
+  border: 1.5px solid rgba(196, 144, 62, 0.58);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 226, 156, 0.18);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+body.in-battle .battle-potions-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: none !important;
+  padding: 0 !important;
+}
+body.in-battle .battle-potions-row .potion-slot-btn {
+  width: clamp(32px, 4.9dvh, 42px);
+  height: clamp(32px, 4.9dvh, 42px);
+  padding: 3px;
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--pot-color, #38bdf8) 28%, #1d120a), #100904);
+  border: 1.5px solid #c28e3d;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.72),
+    0 0 8px color-mix(in srgb, var(--pot-color, #fbbf24) 35%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+body.in-battle .battle-potions-row .potion-slot-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8));
+}
+body.in-battle .battle-potions-row .potion-slot-btn .potion-slot-label {
+  display: none;
+}
+body.in-battle .battle-potions-row .potion-slot-btn.empty {
+  background: radial-gradient(circle at 50% 55%, rgba(42, 26, 14, 0.55), rgba(14, 8, 4, 0.92));
+  border: 1.5px dashed rgba(182, 134, 62, 0.42);
+  box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.85);
+  color: rgba(212, 168, 96, 0.35);
+  font-size: 0.9rem;
+}
+.battle-deck-book-btn {
+  position: relative;
+  width: clamp(34px, 5.2dvh, 44px);
+  height: clamp(34px, 5.2dvh, 44px);
+  padding: 3px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #4b2f17, #241409);
+  border: 1.5px solid #c8923e;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 228, 166, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.battle-deck-book-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.battle-deck-book-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.78));
+}
+.deck-book-count {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #1a1007;
+  border: 1.2px solid #e0a84b;
+  color: #fef3c7;
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Right: Protruding Circular 3D Antique-Gold Reroll Die Medallion */
+body.in-battle .reroll-die-btn {
+  position: relative;
+  width: clamp(46px, 6.6dvh, 56px);
+  height: clamp(46px, 6.6dvh, 56px);
+  padding: 5px;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 30% 25%, #b88234, #593612 64%, #261406);
+  border: 2.5px solid #ecc066;
+  box-shadow:
+    0 0 14px rgba(255, 200, 74, 0.38),
+    0 4px 10px rgba(0, 0, 0, 0.78),
+    inset 0 2px 4px rgba(255, 244, 198, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+body.in-battle .reroll-die-btn img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+}
+body.in-battle .reroll-die-btn .reroll-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #3a2310, #160c05);
+  border: 1.8px solid #f0be5c;
+  color: #fffbeb;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* 7. Pre-Battle Full-Screen Monster Intro Overlay */
+.battle-intro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 14px 18px;
+}
+.battle-intro-overlay.open {
+  display: flex;
+  animation: introFadeIn 0.24s ease-out;
+}
+@keyframes introFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.battle-intro-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(78, 48, 22, 0.42) 0%, rgba(12, 9, 14, 0.92) 72%, rgba(6, 5, 10, 0.97) 100%);
+  backdrop-filter: blur(4px);
+}
+.battle-intro-card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 410px);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(44, 28, 16, 0.94) 0%, rgba(22, 14, 9, 0.97) 100%);
+  border: 2px solid #c9943e;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.86),
+    inset 0 1px 0 rgba(255, 232, 174, 0.28);
+}
+.battle-intro-tier {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(16, 10, 5, 0.86);
+  border: 1.2px solid rgba(215, 163, 72, 0.65);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+.battle-intro-stage {
+  position: relative;
+  width: clamp(140px, 23dvh, 210px);
+  height: clamp(132px, 21dvh, 194px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.battle-intro-ring {
+  position: absolute;
+  bottom: 6px;
+  width: 92%;
+  height: 36%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 214, 126, 0.32);
+  background: radial-gradient(ellipse, rgba(255, 196, 86, 0.18), transparent 72%);
+}
+.battle-intro-shadow {
+  position: absolute;
+  bottom: 10px;
+  width: 68%;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(4, 3, 8, 0.82), transparent 74%);
+}
+.battle-intro-avatar {
+  position: relative;
+  z-index: 2;
+  width: 88%;
+  height: 88%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.battle-intro-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px rgba(12, 8, 6, 0.9)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.72));
+}
+.battle-intro-title-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.battle-intro-name {
+  margin: 0;
+  font-size: clamp(1.15rem, 4.4vw, 1.42rem);
+  font-weight: 900;
+  color: #fff6dc;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.battle-intro-weakness {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(18, 12, 8, 0.9);
+  border: 1.2px solid #d49e46;
+  font-size: 0.74rem;
+  color: #fde68a;
+}
+.battle-intro-weakness img {
+  width: 15px;
+  height: 15px;
+}
+.battle-intro-briefing {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.battle-intro-passive-box,
+.battle-intro-intents-box {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(248, 236, 208, 0.12), rgba(22, 14, 9, 0.72));
+  border: 1.2px solid rgba(206, 156, 74, 0.42);
+}
+.battle-intro-sec-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #e6b865;
+  letter-spacing: 0.6px;
+  margin-bottom: 3px;
+}
+.battle-intro-passive-name {
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: #fff8e1;
+  margin-bottom: 2px;
+}
+.battle-intro-passive-desc {
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: #e5d8c0;
+}
+.battle-intro-intents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+.intro-intent-chip,
+.monster-inspect-card {
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(14, 10, 8, 0.82);
+  border: 1px solid rgba(196, 146, 66, 0.36);
+}
+.intro-intent-top,
+.monster-inspect-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+.intro-intent-name {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #fef3c7;
+}
+.intro-intent-cond img,
+.monster-inspect-cond img {
+  width: 13px;
+  height: 13px;
+}
+.intro-intent-desc,
+.monster-inspect-card-desc {
+  font-size: 0.66rem;
+  line-height: 1.3;
+  color: #d6c8b0;
+}
+.battle-intro-start-btn {
+  width: min(100%, 240px);
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 8px 24px;
+  border-radius: 12px;
+  border: 2px solid #ffe082;
+  background: linear-gradient(180deg, #e5a93b 0%, #b46d12 58%, #854a06 100%);
+  color: #fffdf5;
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  box-shadow:
+    0 0 20px rgba(255, 198, 66, 0.42),
+    0 6px 16px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 248, 214, 0.7);
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.battle-intro-start-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.battle-intro-start-btn:active {
+  transform: scale(0.96);
+}
+
+/* Monster Inspect Modal Layout */
+.monster-inspect-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.monster-inspect-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.monster-inspect-avatar {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: radial-gradient(circle, rgba(64, 42, 22, 0.55), rgba(16, 10, 6, 0.9));
+  border: 1.5px solid rgba(212, 158, 70, 0.55);
+  padding: 6px;
+}
+.monster-inspect-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.monster-inspect-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: #e9dec8;
+}
+.monster-inspect-weak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.monster-inspect-weak img {
+  width: 15px;
+  height: 15px;
+}
+.monster-inspect-passive {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(16, 10, 6, 0.72);
+  border: 1px solid rgba(212, 158, 70, 0.35);
+}
+.monster-inspect-passive-title {
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #fde68a;
+}
+.monster-inspect-passive-desc {
+  font-size: 0.72rem;
+  color: #d6c8b0;
+  line-height: 1.35;
+}
+.monster-inspect-intents-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #e6b865;
+}
+.monster-inspect-intents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* 8. Responsive Tuning Across Short Screens (375x667, 466x678) & Wide Foldables (669x951) */
+@media (max-height: 700px) {
+  body.in-battle .battle-arena { flex: 53 1 0 !important; }
+  body.in-battle .battle-zone-hand { flex: 26 1 0 !important; padding: 2px 4px; border-width: 4px; }
+  body.in-battle .battle-zone-dice { flex: 12 1 0 !important; }
+  body.in-battle .battle-bottom-hud { flex: 9 1 0 !important; min-height: 46px; padding: 3px 8px; }
+  body.in-battle .arena-top-bar { min-height: 31px; padding: 3px 6px; }
+  body.in-battle #handGrid { gap: 3px; }
+  body.in-battle #handGrid .card-art-stage { height: clamp(12px, 2.0dvh, 17px) !important; }
+  body.in-battle .card-desc-well { font-size: 0.49rem; line-height: 1.08; padding: 1px 2px; }
+
+  .arena-enemy-unit {
+    top: 4px;
+    right: 8px;
+    width: clamp(138px, 41vw, 170px);
+  }
+  body.in-battle .arena-enemy-avatar {
+    width: clamp(82px, 13.6dvh, 102px) !important;
+    height: clamp(82px, 13.6dvh, 102px) !important;
+  }
+  .arena-hero-unit {
+    left: 8px;
+    bottom: 4px;
+    width: clamp(136px, 40vw, 166px);
+  }
+  body.in-battle .arena-hero-back {
+    width: clamp(58px, 9.6dvh, 72px) !important;
+    height: clamp(58px, 9.6dvh, 72px) !important;
+  }
+  .ornate-hp-frame .hp-bar-wrap,
+  .ornate-hp-frame .enemy-hp-wrap,
+  .ornate-hp-frame .player-hp-bar { height: 13px !important; }
+  .ornate-hp-frame .hp-text { font-size: 0.6rem; }
+  .status-icon-pill { width: 21px; height: 21px; }
+  .status-icon-pill img { width: 13px; height: 13px; }
+  .arena-end-turn-btn {
+    min-width: 84px;
+    min-height: 29px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    bottom: 5px;
+    right: 8px;
+  }
+  body.in-battle .die-btn {
+    width: clamp(34px, 5.2dvh, 42px) !important;
+    height: clamp(34px, 5.2dvh, 42px) !important;
+  }
+  body.in-battle .bottom-skills-group .skill-btn {
+    width: 36px;
+    height: 36px;
+  }
+  body.in-battle .battle-potions-row .potion-slot-btn {
+    width: 30px;
+    height: 30px;
+  }
+  .battle-deck-book-btn {
+    width: 32px;
+    height: 32px;
+  }
+  body.in-battle .reroll-die-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .battle-intro-card {
+    gap: 7px;
+    padding: 10px 12px 12px;
+  }
+  .battle-intro-stage {
+    width: 126px;
+    height: 116px;
+  }
+  .battle-intro-start-btn {
+    min-height: 38px;
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 385px) {
+  .arena-progress-dots { gap: 4px; padding: 3px 7px; }
+  .arena-prog-dot { width: 7px; height: 7px; }
+  .arena-gold-pill { padding: 2px 6px; font-size: 0.62rem; }
+  .arena-speed-btn { padding: 2px 6px; font-size: 0.62rem; }
+  .bottom-skills-group { gap: 5px; }
+  .bottom-utility-tray { padding: 3px 6px; gap: 4px; }
+  body.in-battle .battle-potions-row { gap: 4px; }
+}
+
+@media (min-width: 560px) {
+  body.in-battle .battle-arena { flex: 55 1 0 !important; }
+  body.in-battle .battle-zone-hand { flex: 25 1 0 !important; }
+  body.in-battle .battle-zone-dice { flex: 12 1 0 !important; }
+  body.in-battle .battle-bottom-hud { flex: 8 1 0 !important; }
+  .arena-enemy-unit {
+    right: clamp(28px, 7vw, 64px);
+    top: clamp(14px, 2.5dvh, 26px);
+    width: 224px;
+  }
+  .arena-hero-unit {
+    left: clamp(28px, 7vw, 64px);
+    bottom: clamp(12px, 2dvh, 22px);
+    width: 214px;
+  }
+  body.in-battle .arena-enemy-avatar {
+    width: clamp(124px, 18.5dvh, 174px) !important;
+    height: clamp(124px, 18.5dvh, 174px) !important;
+  }
+  body.in-battle .arena-hero-back {
+    width: clamp(88px, 13.5dvh, 126px) !important;
+    height: clamp(88px, 13.5dvh, 126px) !important;
+  }
+}
+
+/* ============================================================================
+   V12 NON-BATTLE DE-WEBGAME OVERHAUL (ALL 7 MUSE TABLETOP ASSETS INTEGRATED)
+   1. ui-panel-wood-frame.png  (Universal carved oak & antique-bronze frame)
+   2. ui-btn-gold-wood.png     (Sculpted wood & gold primary CTA plaque)
+   3. bg-sanctuary-doors.jpg   (Full-bleed atmospheric dungeon sanctuary doors)
+   4. ui-class-scroll-card.png (Carved oak cat-paw arch hero contract card)
+   5. bg-talent-tree.jpg       (Cat Cafe constellation skill tree backdrop)
+   6. bg-codex-book.jpg        (Open candlelit leather arcane grimoire backdrop)
+   7. ui-ach-plaque.png        (Carved oak & bronze medal achievement plaque)
+   ============================================================================ */
+
+/* A. Global Warm Tabletop Palette (Eliminate Cold Blue Webgame Chrome) */
+body:not(.in-battle) {
+  background-color: #140c07;
+}
+.arcane-backdrop {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(92, 54, 24, 0.34) 0%, rgba(22, 13, 8, 0.94) 68%, #0e0804 100%) !important;
+}
+.nebula-aura {
+  background:
+    radial-gradient(circle at 25% 22%, rgba(245, 176, 65, 0.14), transparent 52%),
+    radial-gradient(circle at 78% 72%, rgba(168, 92, 34, 0.12), transparent 54%) !important;
+}
+
+/* Warm Carved-Oak Top Bar & Relics Bar (non-select, non-battle screens) */
+.top-bar {
+  background: linear-gradient(180deg, rgba(64, 39, 20, 0.96) 0%, rgba(34, 20, 10, 0.98) 100%) !important;
+  border: 2px solid #b58034 !important;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 228, 168, 0.25) !important;
+}
+.relics-bar {
+  background: linear-gradient(180deg, rgba(46, 28, 14, 0.94), rgba(26, 15, 8, 0.97)) !important;
+  border: 1.5px solid rgba(196, 144, 62, 0.72) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 226, 158, 0.18) !important;
+}
+.btn-chip {
+  background: linear-gradient(180deg, #4b2f18 0%, #2a180b 100%) !important;
+  border: 1.4px solid #b88338 !important;
+  color: #fceccf !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 232, 174, 0.22) !important;
+}
+.btn-chip:hover:not(:disabled) {
+  filter: brightness(1.12);
+  border-color: #f0be5c !important;
+}
+.btn-chip.active-tab,
+.plinko-mode-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #a87026 0%, #6d4310 100%) !important;
+  border-color: #ffe082 !important;
+  color: #fffdf5 !important;
+  box-shadow: 0 0 12px rgba(255, 198, 72, 0.42), inset 0 1px 0 rgba(255, 245, 204, 0.5) !important;
+}
+.shard-pill {
+  background: linear-gradient(180deg, #4f2c48 0%, #281326 100%) !important;
+  border: 1.5px solid #d7a348 !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 230, 172, 0.25) !important;
+}
+
+/* Asset #1: Universal Carved Oak & Bronze Frame (ui-panel-wood-frame.png 9-slice border-image) */
+.modal-box,
+.enc-panel {
+  background: linear-gradient(180deg, rgba(42, 26, 15, 0.96) 0%, rgba(22, 13, 8, 0.98) 100%) !important;
+  border: 18px solid transparent !important;
+  border-image-source: url('assets/ui-panel-wood-frame.png') !important;
+  border-image-slice: 112 102 !important;
+  border-image-width: 22px 20px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 10px !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.85) !important;
+}
+.modal-title,
+.enc-title {
+  color: #fde6a4 !important;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+}
+.modal-sub,
+.enc-sub {
+  color: #e6d6bc !important;
+}
+.service-card,
+.camp-option,
+.artifact-choice-card,
+.chest-reward-box {
+  background: linear-gradient(180deg, rgba(52, 32, 18, 0.88), rgba(28, 17, 10, 0.94)) !important;
+  border: 1.5px solid rgba(196, 144, 62, 0.62) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 230, 170, 0.16) !important;
+}
+.collection-bar {
+  background: rgba(18, 11, 6, 0.88) !important;
+  border: 1px solid rgba(186, 136, 58, 0.5) !important;
+}
+.collection-fill {
+  background: linear-gradient(90deg, #b8741a, #f5c352) !important;
+}
+
+/* Asset #2: Sculpted Wood & Gold Primary Action Button (ui-btn-gold-wood.png) */
+#btnStartRun,
+#btnLaunchPlinko,
+#btnLeaveShop,
+#btnChestContinue,
+#btnCodexBack,
+.btn-primary {
+  background: url('assets/ui-btn-gold-wood.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.72));
+  color: #fff8e1 !important;
+  font-weight: 900 !important;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 3px rgba(16, 7, 1, 0.96), 0 0 8px rgba(0, 0, 0, 0.65) !important;
+  padding: 12px 28px !important;
+  min-height: 48px;
+  transition: transform 0.14s ease, filter 0.14s ease !important;
+}
+#btnStartRun:hover,
+#btnLaunchPlinko:hover,
+#btnLeaveShop:hover,
+#btnChestContinue:hover,
+#btnCodexBack:hover,
+.btn-primary:hover {
+  filter: brightness(1.1) drop-shadow(0 0 14px rgba(255, 200, 74, 0.45)) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.75)) !important;
+  transform: translateY(-1px);
+}
+#btnStartRun:active,
+#btnLaunchPlinko:active,
+#btnLeaveShop:active,
+#btnChestContinue:active,
+#btnCodexBack:active,
+.btn-primary:active {
+  transform: scale(0.96);
+}
+#btnCodexBack {
+  padding: 6px 20px !important;
+  min-height: 36px;
+  font-size: 0.82rem;
+}
+
+/* B. Tavern & Class Selection (Hide redundant webpage top-bar + Asset #4 Hero Contract Scroll Card) */
+body.in-select .top-bar,
+body.in-select .relics-bar {
+  display: none !important;
+}
+body.in-select .app-shell {
+  padding-top: 6px !important;
+}
+.tavern-corner-gear {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 8;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(64, 40, 20, 0.92), rgba(32, 19, 9, 0.96));
+  border: 1.5px solid #c48f3d;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 172, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.tavern-corner-gear img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+#viewSelect .select-header,
+#viewSelect .class-swipe-hint {
+  display: none !important;
+}
+#viewSelect .tavern-stage {
+  padding: 12px 10px 14px !important;
+  gap: 8px;
+  background-color: #190f08;
+  border: 2px solid #b88435 !important;
+}
+#viewSelect .tavern-brand-banner {
+  margin: 2px auto 0 !important;
+}
+#viewSelect .class-grid {
+  padding: 6px 6px 10px !important;
+  gap: 12px !important;
+  align-items: stretch;
+}
+
+/* Asset #4: Hero Contract Scroll Card (ui-class-scroll-card.png) */
+#viewSelect .class-card {
+  position: relative;
+  flex: 0 0 288px !important;
+  width: 288px !important;
+  min-height: 452px !important;
+  padding: 0 !important;
+  background: url('assets/ui-class-scroll-card.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.72));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left;
+  transition: transform 0.18s ease, filter 0.18s ease !important;
+}
+#viewSelect .class-card:hover {
+  transform: translateY(-2px);
+}
+#viewSelect .class-card.selected {
+  border: none !important;
+  box-shadow: none !important;
+  transform: translateY(-3px) scale(1.015);
+  filter: drop-shadow(0 0 14px rgba(255, 206, 72, 0.82)) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.78)) !important;
+}
+#viewSelect .class-card.selected::after {
+  top: 8px !important;
+  right: 16px !important;
+  font-size: 0.66rem !important;
+  padding: 2px 9px !important;
+}
+.class-arch-stage {
+  position: relative;
+  flex: 0 0 282px;
+  height: 282px;
+  padding: 38px 38px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.class-scroll-badges {
+  position: absolute;
+  top: 44px;
+  left: 26px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.class-scroll-badges .class-hp-tag,
+.class-scroll-badges .class-dice-tag {
+  margin: 0 !important;
+  padding: 1px 6px !important;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 0.58rem !important;
+  font-weight: 900;
+  line-height: 1.35;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.class-scroll-badges .class-hp-tag {
+  background: linear-gradient(180deg, #8b261d, #59140e) !important;
+  border: 1px solid #d7a348 !important;
+  color: #fff6e0 !important;
+}
+.class-scroll-badges .class-dice-tag {
+  background: linear-gradient(180deg, #4b3117, #2c1a0a) !important;
+  border: 1px solid #c99442 !important;
+  color: #fde68a !important;
+}
+.class-scroll-badges .class-dice-tag img {
+  width: 11px;
+  height: 11px;
+}
+.class-hero-portrait {
+  width: 114px;
+  height: 114px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.class-hero-portrait::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78%;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(38, 22, 8, 0.56) 0%, transparent 74%);
+  z-index: 0;
+}
+.class-hero-portrait img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px rgba(32, 18, 6, 0.8)) drop-shadow(0 5px 7px rgba(34, 18, 6, 0.45));
+}
+.class-title-plate {
+  text-align: center;
+  line-height: 1.15;
+  margin-top: 2px;
+}
+.class-title-plate .class-name {
+  font-size: 0.96rem !important;
+  font-weight: 900;
+  color: #361d09 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 224, 0.72);
+}
+.class-title-plate .class-archetype {
+  font-size: 0.65rem !important;
+  font-weight: 700;
+  color: #6b431d !important;
+}
+.class-parchment-panel {
+  flex: 1 1 auto;
+  padding: 12px 38px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+}
+#viewSelect .class-passive-box {
+  background: rgba(112, 72, 28, 0.09) !important;
+  border: 1px solid rgba(132, 86, 36, 0.25) !important;
+  border-radius: 5px;
+  padding: 3px 5px !important;
+  font-size: 0.57rem !important;
+  line-height: 1.24 !important;
+  color: #3a210c !important;
+}
+.class-passive-title {
+  color: #8c3700;
+  margin-right: 2px;
+}
+#viewSelect .class-skills-box {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#viewSelect .class-skill-line {
+  font-size: 0.56rem !important;
+  line-height: 1.2 !important;
+  color: #3a210c !important;
+  gap: 4px;
+}
+#viewSelect .class-skill-icon {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 4px;
+  border: 1px solid #8a5b26;
+}
+.class-deck-wrap {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.class-deck-label {
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: #6b431d;
+}
+#viewSelect .class-deck-preview {
+  gap: 2px;
+}
+#viewSelect .mini-card-pill {
+  background: linear-gradient(180deg, #543418, #351f0d) !important;
+  border: 1px solid #b58034 !important;
+  color: #fceccf !important;
+  font-size: 0.53rem !important;
+  padding: 1px 4px !important;
+}
+#viewSelect .select-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+#viewSelect .selected-class-summary {
+  font-size: 0.74rem;
+  color: #fdecc8;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+#viewSelect #btnStartRun {
+  width: min(100%, 286px);
+  font-size: 1rem !important;
+}
+
+/* C. Asset #3: Full-Bleed Atmospheric Sanctuary Doors (bg-sanctuary-doors.jpg) */
+#viewDoors .map-plinko-panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(16, 10, 6, 0.62) 0%, rgba(18, 11, 6, 0.14) 26%, rgba(14, 9, 5, 0.36) 100%),
+    url('assets/bg-sanctuary-doors.jpg') center 48% / cover no-repeat !important;
+  border: 2px solid #b88435 !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), inset 0 0 36px rgba(14, 8, 4, 0.45) !important;
+  padding: 12px 10px 14px !important;
+  gap: 8px !important;
+}
+#viewDoors .select-header {
+  background: linear-gradient(180deg, rgba(36, 22, 11, 0.86), rgba(22, 13, 6, 0.92));
+  border: 1.5px solid rgba(196, 144, 62, 0.65);
+  border-radius: 12px;
+  padding: 8px 10px;
+  gap: 6px;
+}
+#viewDoors .floor-track {
+  background: linear-gradient(180deg, rgba(30, 18, 9, 0.86), rgba(18, 10, 5, 0.92)) !important;
+  border: 1.5px solid rgba(196, 144, 62, 0.6) !important;
+  border-radius: 12px !important;
+  padding: 7px 10px !important;
+}
+#viewDoors .track-step {
+  background: radial-gradient(circle, #3c2614, #1c1008) !important;
+  border-color: rgba(196, 144, 62, 0.65) !important;
+}
+#viewDoors .track-step.now {
+  border-color: #ffd84d !important;
+  box-shadow: 0 0 10px rgba(255, 212, 74, 0.85) !important;
+}
+#viewDoors .map-nav-hint {
+  display: none !important;
+}
+#viewDoors .room-scene {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-height: clamp(320px, 50dvh, 450px) !important;
+  padding: 0 !important;
+}
+#viewDoors .sanctuary-stage-wrap {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-height: clamp(310px, 48dvh, 435px) !important;
+}
+#viewDoors .sanctuary-stage-img {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#viewDoors .room-doors {
+  top: 12% !important;
+  bottom: 24% !important;
+}
+#viewDoors .room-hero {
+  bottom: 7% !important;
+}
+#viewDoors .map-node-preview {
+  background: linear-gradient(180deg, rgba(32, 19, 10, 0.88), rgba(18, 11, 6, 0.94)) !important;
+  border: 1.5px solid rgba(196, 144, 62, 0.6) !important;
+  border-radius: 12px !important;
+  padding: 8px 12px !important;
+}
+
+/* D. Asset #5: Cat Cafe Constellation Talent Tree (bg-talent-tree.jpg) */
+#talentModal .talent-modal-box {
+  background:
+    linear-gradient(180deg, rgba(20, 12, 7, 0.72) 0%, rgba(18, 10, 6, 0.48) 45%, rgba(16, 9, 5, 0.78) 100%),
+    url('assets/bg-talent-tree.jpg') center top / cover no-repeat !important;
+}
+.talent-branch-col {
+  background: linear-gradient(180deg, rgba(28, 17, 10, 0.84), rgba(18, 11, 6, 0.9)) !important;
+  border: 1.5px solid color-mix(in srgb, var(--branch-color, #d7a348) 58%, #5e3a18) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 228, 168, 0.16) !important;
+}
+.talent-branch-title {
+  color: #fde6a4 !important;
+}
+.talent-branch-col .talent-branch-head div[style] {
+  color: #d6bfa0 !important;
+}
+.talent-branch-pts {
+  background: rgba(34, 20, 10, 0.92) !important;
+  border: 1px solid #c99442 !important;
+  color: #fde68a !important;
+}
+.talent-node-card {
+  background: linear-gradient(180deg, rgba(46, 29, 16, 0.88), rgba(24, 14, 8, 0.94)) !important;
+  border: 1.5px solid rgba(196, 144, 62, 0.55) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 230, 172, 0.16) !important;
+}
+.talent-node-card.can-buy {
+  border-color: #ffd84d !important;
+  box-shadow: 0 0 14px rgba(255, 200, 64, 0.42), 0 4px 12px rgba(0, 0, 0, 0.6) !important;
+}
+.talent-node-card.has-rank,
+.talent-node-card.is-maxed {
+  border-color: color-mix(in srgb, var(--branch-color, #fbbf24) 80%, #fff3c4) !important;
+}
+.talent-pip {
+  background: rgba(16, 10, 6, 0.9) !important;
+  border-color: rgba(196, 144, 62, 0.65) !important;
+}
+.talent-pip.filled {
+  background: #ffd84d !important;
+  box-shadow: 0 0 6px rgba(255, 212, 74, 0.85) !important;
+}
+
+/* E. Asset #6: Open Arcane Grimoire Codex (bg-codex-book.jpg) + Upright 2-Col Card Grid */
+#viewCodex .enc-panel {
+  background:
+    linear-gradient(180deg, rgba(22, 13, 8, 0.6) 0%, rgba(22, 13, 8, 0.3) 42%, rgba(18, 10, 6, 0.62) 100%),
+    url('assets/bg-codex-book.jpg') center top / cover no-repeat !important;
+}
+#viewCodex .codex-tabs {
+  gap: 6px;
+}
+#viewCodex .codex-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+@media (min-width: 560px) {
+  #viewCodex .codex-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+#viewCodex .codex-grid .skill-card {
+  min-height: 176px !important;
+  padding: 5px 6px 6px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#viewCodex .codex-grid .skill-card .card-art-stage {
+  height: 58px !important;
+}
+#viewCodex .codex-grid .skill-card .card-desc-well {
+  font-size: 0.66rem !important;
+  line-height: 1.24 !important;
+  padding: 3px 4px !important;
+}
+#viewCodex .codex-grid .skill-card > div:last-child span:first-child {
+  color: #7c4200 !important;
+  font-weight: 800;
+}
+#viewCodex .codex-monster-card,
+#viewCodex .codex-relic-card {
+  grid-column: span 2;
+  background: linear-gradient(180deg, rgba(46, 29, 16, 0.92), rgba(24, 15, 9, 0.96)) !important;
+  border: 1.5px solid rgba(196, 144, 62, 0.62) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
+}
+@media (min-width: 560px) {
+  #viewCodex .codex-monster-card,
+  #viewCodex .codex-relic-card {
+    grid-column: span 1;
+  }
+}
+
+/* F. Asset #7: Carved Oak & Bronze Medal Achievement Plaques (ui-ach-plaque.png) */
+#achievementModal .achievement-modal-box {
+  background: linear-gradient(180deg, rgba(40, 24, 13, 0.96) 0%, rgba(20, 12, 7, 0.98) 100%) !important;
+}
+#achievementModal .achievement-grid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+}
+@media (min-width: 640px) {
+  #achievementModal .achievement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+#achievementModal .achievement-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  min-height: 152px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  background: url('assets/ui-ach-plaque.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.68));
+}
+#achievementModal .achievement-card.claimable {
+  filter: drop-shadow(0 0 12px rgba(255, 206, 72, 0.72)) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.72));
+}
+.ach-medal-well {
+  flex: 0 0 45%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px 6px 14px;
+}
+#achievementModal .achievement-icon {
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#achievementModal .achievement-icon img {
+  width: 50px !important;
+  height: 50px !important;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
+}
+#achievementModal .achievement-card:not(.claimable):not(.claimed) .achievement-icon img {
+  filter: saturate(0.75) brightness(0.9) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
+}
+.ach-parchment-body {
+  flex: 1 1 55%;
+  min-width: 0;
+  padding: 25px 28px 20px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+}
+#achievementModal .achievement-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+#achievementModal .achievement-name {
+  font-size: 0.78rem !important;
+  font-weight: 900;
+  color: #361c08 !important;
+  line-height: 1.18;
+}
+#achievementModal .achievement-desc {
+  font-size: 0.62rem !important;
+  color: #5e3a1a !important;
+  line-height: 1.22;
+  margin-top: 2px;
+}
+#achievementModal .achievement-reward {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #522949, #2f142a) !important;
+  border: 1px solid #c99442 !important;
+  color: #fef3c7 !important;
+  font-size: 0.6rem !important;
+}
+#achievementModal .ach-parchment-body .collection-row {
+  gap: 5px;
+  margin: 0;
+}
+#achievementModal .ach-parchment-body .collection-num {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #4a2a0f !important;
+}
+#achievementModal .achievement-claim-btn {
+  width: 100%;
+  min-height: 25px !important;
+  padding: 2px 8px !important;
+  font-size: 0.64rem !important;
+  border-radius: 6px !important;
+}
+#achievementModal .achievement-claim-btn:disabled {
+  background: rgba(94, 58, 24, 0.16) !important;
+  border: 1px solid rgba(114, 72, 30, 0.38) !important;
+  color: #5c3a1a !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 385px) {
+  #viewSelect .class-card {
+    flex: 0 0 272px !important;
+    width: 272px !important;
+    min-height: 434px !important;
+  }
+  .class-arch-stage {
+    flex: 0 0 270px;
+    height: 270px;
+    padding: 34px 32px 24px;
+  }
+  .class-hero-portrait {
+    width: 102px;
+    height: 102px;
+  }
+  .class-parchment-panel {
+    padding: 10px 34px 32px;
+  }
+  .ach-medal-well {
+    flex: 0 0 44%;
+    padding: 6px 6px 6px 12px;
+  }
+  .ach-parchment-body {
+    padding: 22px 24px 18px 6px;
+  }
+}
+
+
+
+
+
+
+
