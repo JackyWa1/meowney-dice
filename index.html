@@ -63,9 +63,12 @@
   <!-- VIEW 0: TAVERN CHARACTER SELECTION -->
   <section class="view-panel active" id="viewSelect">
     <div class="select-card tavern-stage">
+      <div class="tavern-brand-banner has-logo" id="tavernBrandBanner">
+        <img class="tavern-logo-img" src="assets/ui-logo.png" alt="喵喵勇者骰 Meowney Dice" draggable="false">
+      </div>
       <div class="select-header">
         <div>
-          <div class="select-title">貓咪冒險酒館 · 選擇勇者職業</div>
+          <div class="select-title">選擇勇者貓咪職業</div>
           <div class="select-sub">7 大貓咪職業各具專屬規則與起手 4 白卡；固定 6 卡陣滿足骰面條件即點亮，出牌不扣骰！</div>
         </div>
         <div class="select-top-btns">
@@ -184,25 +187,25 @@
         </div>
       </div>
 
-      <!-- Enemy Name, HP Bar, Weakness & Statuses -->
-      <div class="arena-enemy-hud">
-        <div class="enemy-nameplate-box">
-          <span class="combatant-name" id="enemyName">軟泥史萊姆</span>
-          <div class="hp-bar-wrap enemy-hp-wrap">
-            <div class="hp-bar-trail" id="enemyHpTrail" style="width: 100%"></div>
-            <div class="hp-bar-fill enemy" id="enemyHpFill" style="width: 100%"></div>
-            <div class="hp-text" id="enemyHpText">38 / 38</div>
+      <!-- 2.5D Diagonal Combat Stage: Enemy Upper-Center + Nameplate Overhead vs Hero Lower-Center -->
+      <div class="arena-combat-stage">
+        <!-- Enemy Name, HP Bar, Weakness & Statuses anchored closely above Enemy -->
+        <div class="arena-enemy-hud">
+          <div class="enemy-nameplate-box">
+            <span class="combatant-name" id="enemyName">軟泥史萊姆</span>
+            <div class="hp-bar-wrap enemy-hp-wrap">
+              <div class="hp-bar-trail" id="enemyHpTrail" style="width: 100%"></div>
+              <div class="hp-bar-fill enemy" id="enemyHpFill" style="width: 100%"></div>
+              <div class="hp-text" id="enemyHpText">38 / 38</div>
+            </div>
+          </div>
+          <div class="arena-enemy-meta-row">
+            <span class="combatant-role" id="enemyTier">第 1 層 · 1 步</span>
+            <span class="weakness-pill" id="enemyWeakness">弱點 ×1.5</span>
+            <div class="status-row arena-enemy-statuses" id="enemyStatuses"></div>
           </div>
         </div>
-        <div class="arena-enemy-meta-row">
-          <span class="combatant-role" id="enemyTier">第 1 層 · 1 步</span>
-          <span class="weakness-pill" id="enemyWeakness">弱點 ×1.5</span>
-          <div class="status-row arena-enemy-statuses" id="enemyStatuses"></div>
-        </div>
-      </div>
 
-      <!-- 2.5D Diagonal Combat Stage: Enemy Upper-Right vs Hero Back Lower-Left -->
-      <div class="arena-combat-stage">
         <!-- Enemy Sprite Stage (id="enemyCard" preserved for VFX/hit-shake hooks) -->
         <div class="combatant-card arena-enemy-stage" id="enemyCard">
           <div class="float-layer" id="enemyFloat"></div>
@@ -304,8 +307,12 @@
   <!-- VIEW 3: BLUE ENCOUNTER (CASINO / FUSION / BLOOD ALTAR / RUNE ALTAR) -->
   <section class="view-panel" id="viewEvent">
     <div class="enc-panel">
+      <div class="enc-hero-banner" id="eventHeroBannerWrap">
+        <img class="enc-hero-img" id="eventHeroBanner" src="assets/bg-event-casino.jpg" alt="神秘奇遇場景">
+        <div class="enc-banner-badge" id="eventBannerBadge">神秘奇遇</div>
+      </div>
       <div class="enc-head">
-        <div class="avatar-box" id="eventAvatar" style="font-size:2.2rem;">🎲</div>
+        <div class="avatar-box" id="eventAvatar"><img class="meowney-sprite" src="assets/icon-casino-dice.png" alt="奇遇"></div>
         <div>
           <div class="enc-title" id="eventTitle">神秘奇遇</div>
           <div class="enc-sub" id="eventSub">奇遇載入中…</div>
@@ -349,9 +356,13 @@
           <span class="shop-plaque-title">紙箱怪奧術商店</span>
         </div>
         <div class="shop-speech-bubble">
-          <div id="shopAvatar" style="display:none;"></div>
-          <div class="shop-bubble-title">歡迎光臨！<span id="shopVipBadge" class="seen-badge" style="display:none;">🎫 會員 8 折</span></div>
-          <div class="shop-bubble-gold">持有：<strong id="shopGoldText" style="color:#b45309;">40</strong></div>
+          <div class="shop-bubble-row">
+            <div class="shop-bubble-avatar" id="shopAvatar"><img class="meowney-sprite" src="assets/npc-shopkeeper.png" alt="紙箱怪商人"></div>
+            <div>
+              <div class="shop-bubble-title">歡迎光臨！<span id="shopVipBadge" class="seen-badge" style="display:none;">🎫 會員 8 折</span></div>
+              <div class="shop-bubble-gold">持有：<strong id="shopGoldText" style="color:#b45309;">40</strong></div>
+            </div>
+          </div>
           <button class="btn-chip shop-refresh-inline" id="btnShopRefresh" type="button" style="display:none;">🔄 免費刷新 (1)</button>
         </div>
       </div>
@@ -361,21 +372,21 @@
       <div class="shop-services" id="shopServicesGrid">
         <div class="service-card">
           <div>
-            <div style="font-weight:800; color:#FFF3B0;">⚒️ 鍛造升級卡牌</div>
+            <div class="service-title-row" style="color:#FFF3B0;"><img class="ui-icon-img service-icon" src="assets/icon-forge-anvil.png" alt=""> 鍛造升級卡牌</div>
             <div style="font-size:0.78rem; color:#CBD5F5;">永久強化 1 張出戰手牌</div>
           </div>
           <button class="btn-gold" id="btnShopUpgrade" type="button">35 升級</button>
         </div>
         <div class="service-card">
           <div>
-            <div style="font-weight:800; color:#E9D5FF;">🔮 符文鍛造台</div>
+            <div class="service-title-row" style="color:#E9D5FF;"><img class="ui-icon-img service-icon" src="assets/icon-rune-crystal.png" alt=""> 符文鍛造台</div>
             <div style="font-size:0.78rem; color:#CBD5F5;">為指定卡牌隨機 3 選 1 附魔</div>
           </div>
           <button class="btn-gold" id="btnShopEnchant" type="button">45 附魔</button>
         </div>
         <div class="service-card">
           <div>
-            <div style="font-weight:800; color:#00FF9D;">回復生命貓草藥水</div>
+            <div class="service-title-row" style="color:#00FF9D;"><img class="ui-icon-img service-icon" src="assets/potion-heal_potion_m.png" alt=""> 回復生命貓草藥水</div>
             <div style="font-size:0.78rem; color:#CBD5F5;">存入藥水格，隨時回復 22 HP</div>
             <div class="shop-potion-hint" id="shopPotionHint"></div>
           </div>
@@ -383,21 +394,21 @@
         </div>
         <div class="service-card">
           <div>
-            <div style="font-weight:800; color:#FFF3B0;">萬能星塵瓶</div>
+            <div class="service-title-row" style="color:#FFF3B0;"><img class="ui-icon-img service-icon" src="assets/potion-wild_stardust_potion.png" alt=""> 萬能星塵瓶</div>
             <div style="font-size:0.78rem; color:#CBD5F5;">戰鬥時將 1 粒骰變為【萬能骰】</div>
           </div>
           <button class="btn-gold" id="btnShopWildPotion" type="button">38 存入藥水格</button>
         </div>
         <div class="service-card">
           <div>
-            <div style="font-weight:800; color:#FDA4AF;">🕯️ 驅魔服務（移除卡牌）</div>
+            <div class="service-title-row" style="color:#FDA4AF;"><img class="ui-icon-img service-icon" src="assets/icon-purge-broom.png" alt=""> 驅魔服務（移除卡牌）</div>
             <div style="font-size:0.78rem; color:#CBD5F5;">永久移除 1 張詛咒卡或舊卡</div>
           </div>
           <button class="btn-gold" id="btnShopExorcise" type="button">35 驅魔</button>
         </div>
         <div class="service-card" id="shopBallServiceCard">
           <div>
-            <div style="font-weight:800; color:#BDF6FF;" id="shopBallTitle">🟣 解鎖特殊毛線球彈珠</div>
+            <div class="service-title-row" style="color:#BDF6FF;" id="shopBallTitle"><img class="ui-icon-img service-icon" src="assets/ui-gear.png" alt=""> 解鎖特殊毛線球彈珠</div>
             <div style="font-size:0.78rem; color:#CBD5F5;" id="shopBallDesc">解鎖特殊彈珠，本局彈珠選路永久切換</div>
           </div>
           <button class="btn-gold" id="btnShopBall" type="button">45 解鎖</button>
@@ -416,8 +427,12 @@
   <!-- VIEW 5: CAMPSITE -->
   <section class="view-panel" id="viewCamp">
     <div class="enc-panel">
+      <div class="enc-hero-banner">
+        <img class="enc-hero-img" src="assets/bg-camp-fire.jpg" alt="琥珀聖火營地">
+        <div class="enc-banner-badge">琥珀聖火營地</div>
+      </div>
       <div class="enc-head">
-        <div class="avatar-box" id="campAvatar"></div>
+        <div class="avatar-box" id="campAvatar"><img class="meowney-sprite" src="assets/icon-camp-rest.png" alt="營地"></div>
         <div>
           <div class="enc-title">琥珀聖火營地</div>
           <div class="enc-sub">選擇 1 項休整行動：</div>
@@ -425,19 +440,19 @@
       </div>
       <div class="camp-choices">
         <button class="camp-option" id="btnCampRest" type="button">
-          <div class="camp-option-title">🔥 聖火冥想（回血）</div>
+          <div class="camp-option-title"><img class="ui-icon-img service-icon" src="assets/icon-camp-rest.png" alt=""> 聖火冥想（回血）</div>
           <div class="camp-option-desc" id="campRestDesc">回復 40% 最大生命值。</div>
         </button>
         <button class="camp-option" id="btnCampUpgrade" type="button">
-          <div class="camp-option-title">⚒️ 奧術鍛造（強化牌陣）</div>
+          <div class="camp-option-title"><img class="ui-icon-img service-icon" src="assets/icon-forge-anvil.png" alt=""> 奧術鍛造（強化牌陣）</div>
           <div class="camp-option-desc">選擇出戰牌陣中的 1 張未升級卡牌永久強化數值！</div>
         </button>
         <button class="camp-option enchant-opt" id="btnCampEnchant" type="button">
-          <div class="camp-option-title" style="color:#E9D5FF;">✨ 符文附魔（免費鑲嵌）</div>
+          <div class="camp-option-title" style="color:#E9D5FF;"><img class="ui-icon-img service-icon" src="assets/icon-rune-crystal.png" alt=""> 符文附魔（免費鑲嵌）</div>
           <div class="camp-option-desc">免費選擇 1 張出戰卡牌，從隨機 3 個符文中擇一鑲嵌！</div>
         </button>
         <button class="camp-option purge-opt" id="btnCampPurge" type="button">
-          <div class="camp-option-title" style="color:#FDA4AF;">🧹 淨化篝火（免費移除）</div>
+          <div class="camp-option-title" style="color:#FDA4AF;"><img class="ui-icon-img service-icon" src="assets/icon-purge-broom.png" alt=""> 淨化篝火（免費移除）</div>
           <div class="camp-option-desc">免費永久移除 1 張詛咒卡或不需要的舊卡，精簡牌庫！</div>
         </button>
       </div>
@@ -447,8 +462,12 @@
   <!-- VIEW 5B: TREASURE CHEST -->
   <section class="view-panel" id="viewChest">
     <div class="enc-panel chest-panel">
+      <div class="enc-hero-banner">
+        <img class="enc-hero-img" src="assets/bg-chest-room.jpg" alt="秘藏奧術寶箱">
+        <div class="enc-banner-badge">秘藏奧術寶箱</div>
+      </div>
       <div class="enc-head">
-        <div class="avatar-box" style="border-color:#FF9500;"><img class="meowney-sprite" src="assets/door-chest.png" alt="寶箱"></div>
+        <div class="avatar-box" style="border-color:#FF9500;"><img class="meowney-sprite" src="assets/icon-gold-pouch.png" alt="寶箱"></div>
         <div>
           <div class="enc-title" style="color:#FFF3B0;">秘藏奧術寶箱</div>
           <div class="enc-sub" id="chestSub">你在地圖深處發現了一座閃耀著古代符文的封閉寶箱！</div>

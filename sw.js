@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meowney-dice-pwa-v5';
+const CACHE_NAME = 'meowney-dice-pwa-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
