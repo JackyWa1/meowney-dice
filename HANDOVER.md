@@ -1,6 +1,6 @@
 # Meowney Dice《喵喵勇者骰》同步交接（兩個 Antigravity 帳戶共用）
 
-更新：2026-12-15 深夜（v12 戰鬥＋全非戰鬥 7 張新圖去土炮化完成，待 Muse 試玩對比＆推 GitHub）。任何 Antigravity 帳戶開工前必讀本檔，完工後必更新本檔。
+更新：2026-12-16 凌晨（v13 試玩瑕疵全修＋揀門回復舊比例＋彈珠選路暖木化＋骰仔回復 v11 前原樣保留動畫，已打包 `meowney-dice-v13.zip` 待 Muse 下載試玩＆推 GitHub）。任何 Antigravity 帳戶開工前必讀本檔，完工後必更新本檔。
 
 ## 同步規則（最重要）
 1. GitHub repo `JackyWa1/meowney-dice` main 係唯一真相。開工前先 pull 最新版，唔好用舊本機檔。
@@ -20,29 +20,28 @@
 - 玩法、數值、存檔永遠唔改。`data.js` 唔准改（119,488 bytes，SHA256 `5996d3be...`）。
 - 只改佈局/美術/顯示。平衡問題（例如金幣太多）報告俾 Wong 拍板，唔好自己改數值。
 - 兼容：iPhone Duo 摺合 466×678、展開 669×951、375/390/430 闊，唔可以橫向溢出/重疊/截字/撳唔到。
-- 每次改版升 PWA cache（`sw.js` `CACHE_NAME`）＋酒館版本號（`APP_VERSION`），而家 **v12**。
+- 每次改版升 PWA cache（`sw.js` `CACHE_NAME`）＋酒館版本號（`APP_VERSION`），而家 **v13**。
 - 唔好買嘢、唔好俾錢、唔好轉帳戶。
 
-## 進度（2026-12-15 深夜）
+## 進度（2026-12-16 凌晨）
 - V5 已上 GitHub Pages：https://jackywa1.github.io/meowney-dice/
 - v7–v10：批次手繪美術、VFX、自 host 字體（0 外連）、5 大 Duo 友善粒子、磁石清字、酒館角落版本號。
-- v11：戰鬥介面全面升級（對角企位＋逐隻頭向實測翻轉、雕刻木銅頂欄、英雄血條腳下、無貓大頭／無英雄名／無常駐怪名技能、狀態純圖標＋層數撳睇、入戰前全屏介紹、撳貓睇寶物、豐富底部藥水技能古書重擲操作台、骰盤融合＋搖骰盤入彈跳翻滾逐粒停定＆鎖定唔郁＆元素著燈；保留現版清新清晰羊皮紙手牌）。
-- **v12（本版，未推 GitHub，已打包 `meowney-dice-v12.zip` 待 Muse 試玩對比＆合併推送）**：
-  - **Cache / 版本號**：同步升至 `v12`（`sw.js` `meowney-dice-pwa-v12`、`index.html` `#tavernVersionTag`、`game.js` `APP_VERSION`）。
-  - **7 張 Muse 新圖零白邊精細去背＋全非戰鬥介面「去土炮網絡遊戲風」大整合**：
-    1. **通用雕刻橡木古銅大框**（`assets/ui-panel-wood-frame.png`）：9-slice `border-image` 套入所有非戰鬥彈窗與面板，徹底清除冷藍網頁框與螢光青科技掣。
-    2. **木雕古銅金邊主按鈕**（`assets/ui-btn-gold-wood.png`）：套入酒館出發、彈珠發射、離開商店、寶箱繼續、圖鑑返回等主要行動掣。
-    3. **全屏沉浸揀門聖殿場景**（`assets/bg-sanctuary-doors.jpg`）：移除舊藍框與冗長白字提示盒，3 道發光門與貓勇者直接企喺暖燈石柱圓形地台內。
-    4. **酒館英雄契約卷軸職業卡**（`assets/ui-class-scroll-card.png`）：隱藏酒館重複網頁頂欄與 3 粒舊按鈕（改由左上角木銅齒輪＋底部三本古書進入），貓咪立繪居中立於雕刻木拱門內，被動／雙技／起手 4 白卡完整嵌入下方復古羊皮紙。
-    5. **貓咖啡星座天賦樹**（`assets/bg-talent-tree.jpg`）：紅／金／紫三分支星盤羊皮紙底圖配半透明深木古銅天賦節點卡。
-    6. **奧術圖鑑古舊魔法書**（`assets/bg-codex-book.jpg`）：燭光木桌攤開皮革典籍底圖＋古銅書籤分頁，並將手機圖鑑卡牌修正為 **2 列標準直向網格**（寬屏 3 列），徹底解決舊版卡面拉扁問題。
-    7. **貓貓成就橡木鑲銅勳章牌**（`assets/ui-ach-plaque.png`）：成就徽章正中坐入左側圓形銅槽，右側羊皮紙顯示名稱、進度條與領取按鈕。
-  - **五尺寸 Playwright 實測全過（`375×667`、`390×844`、`430×932`、`466×678`、`669×951`）**：酒館、成就、天賦、圖鑑、揀門、戰鬥 6 大畫面 30/30 項 0 橫向溢出、0 缺圖、0 console 錯、0 外連請求。
-  - **改動檔案**：新增 7 檔（`assets/ui-panel-wood-frame.png`、`assets/ui-btn-gold-wood.png`、`assets/bg-sanctuary-doors.jpg`、`assets/ui-class-scroll-card.png`、`assets/bg-talent-tree.jpg`、`assets/bg-codex-book.jpg`、`assets/ui-ach-plaque.png`）＋ 更新 `index.html`、`style.css`、`game.js`、`sw.js`、`HANDOVER.md`。`data.js` 嚴格無改（119,488 bytes，SHA256 `5996d3be...`）。
+- v11：戰鬥介面全面升級（對角企位＋逐隻頭向實測翻轉、雕刻木銅頂欄、英雄血條腳下、無貓大頭／無英雄名／無常駐怪名技能、狀態純圖標＋層數撳睇、入戰前全屏介紹、撳貓睇寶物、豐富底部藥水技能古書重擲操作台、搖骰盤入彈跳翻滾逐粒停定＆鎖定唔郁＆相關元素骰著燈；保留現版清新清晰羊皮紙手牌）。
+- v12（已推 GitHub `4e2dc95`）：整合 7 張 Muse 新圖去土炮化全非戰鬥介面（雕刻木銅大框、金木按鈕、酒館英雄契約卡、天賦星盤、圖鑑古書 2 列直向網格、成就木銅牌）。
+- **v13（本版，未推 GitHub，已打包 `meowney-dice-v13.zip` 待 Muse 下載試玩＆推 main）**：
+  - **Cache / 版本號**：同步升至 `v13`（`sw.js` `meowney-dice-pwa-v13`、`index.html` `#tavernVersionTag`、`game.js` `APP_VERSION`）。
+  - **1. 戰鬥左上 Toast 開頭被裁（466／669）**：覆寫舊 `.battle-banner` `display: flex; justify-content: center;`，改用 `display: block; text-align: left; white-space: normal; overflow: visible;` 配 `left: 10px` 與適當最大寬度，五尺寸完整顯示首字、0 裁字、0 遮敵人血條。
+  - **2. 酒館職業卡「起手 4 白卡」起字被木框遮擋**：調整 `.class-parchment-panel` 上下內距令被動字落喺木橫樑之下，並將 `.class-deck-wrap` 置中排布＋配暖羊皮紙底丸，五尺寸清楚露出唔俾左下／右下貓爪銅角遮住。
+  - **3. 未著燈手牌卡名（土牆術／火球術／輕風刺等）過淡**：提升未亮卡亮度對比，並將 `.card-name` 加白＋四向深色描邊，同時保留同可出金光卡嘅清楚層次對比。
+  - **4. 怪物介紹「開始戰鬥」掣放大兼確保 Bot／玩家穩撳**：`.battle-intro-card` 設最大高度並將內容區獨立滾動，大型金色「開始戰鬥」掣（`min-height: 54px` / 細高 `48px`）永遠釘底喺視窗內；改為純 `box-shadow` 呼吸光（零 `transform` 抖動，Playwright 零 stability timeout），支援自動 focus、撳半透明底幕及 `Enter`/`Space` 開始。
+  - **5. 揀門回復 v12 之前佈局比例＋底部彈珠選路改暖木羊皮紙風**：回復 `.sanctuary-stage-img`（大門、大貓、貼地圓石地台、畫面填滿），保留 `bg-sanctuary-doors.jpg` 暖木外框融合與精簡頂部標題／進度條；底部「毛線球釘板彈珠選路」面板、釘板底色、普通釘／分隔釘／底部門槽與圖例全部由冷藍改為暖橡木古銅羊皮紙風。
+  - **6. 骰仔回復 v11 前原樣＋保留暖木骰盤與擲骰動畫**：移除 v11 深黑方格底盒、外框環與灰暗鎖骰濾鏡，還原 v9 原版立體元素骰外觀、原版 `assets/die-*.png` 圖示、原版大小比例（`clamp(38px, 6.2dvh, 50px)`，矮屏 `34–42px`）與原版黃金鎖鏈鎖定樣式；完整保留暖木骰盤融合及擲骰盤入彈跳翻滾、逐粒停定、鎖骰紋絲不動、對應可出牌嘅相關元素骰著燈效果。
+  - **五尺寸 Playwright 實測全過（`375×667`、`390×844`、`430×932`、`466×678`、`669×951`）**：0 橫向溢出、0 缺圖、0 console 錯、0 外連請求，`bannerClipX = 0`，`btnBattleIntroStart` 即撳即入戰，鎖骰重擲驗證鎖定骰唔郁且保留元素、其餘 4 粒彈跳逐停＋相關元素骰著燈。
+  - **改動檔案**：`index.html`、`style.css`、`game.js`、`sw.js`、`HANDOVER.md`。`data.js` 嚴格無改（119,488 bytes，SHA256 `5996d3be...`）。
 - 像素貓試作 Wong 否決，唔好再做像素風。
 
 ## 待做/意見
-- **待 Muse 試玩 v12（含 v11 戰鬥＋v12 全非戰鬥去土炮化）五尺寸並對比原版寫驗收報告，確認後推上 GitHub `JackyWa1/meowney-dice` `main`**。
+- **待 Muse 下載測試 `meowney-dice-v13.zip`（含深測 bot 驗收），確認後推上 GitHub `JackyWa1/meowney-dice` `main`**。
 - 金幣平衡：等 Wong 拍板，唔好自己改。
 - 未驗證：真 Duo 手感、Safari 加主畫面、真機音效、全通關。
 

@@ -14,7 +14,7 @@
   const META_KEY = 'dicey_elementalist_v2_meta';
   const TALENTS_KEY = 'dicey_meta_talents_v1';
   const SOUND_MUTE_KEY = 'dicey_sound_muted';
-  const APP_VERSION = 'v12';
+  const APP_VERSION = 'v13';
   const TOTAL_ACTS = 3;
   const MAP_ROWS = 7;
 
@@ -2749,8 +2749,8 @@
           const isWin = settlingIdx === idx;
           const col = node.color || '#00F0FF';
           ctx.save();
-          ctx.fillStyle = isWin ? 'rgba(255, 184, 0, 0.28)' : 'rgba(14, 19, 38, 0.85)';
-          ctx.strokeStyle = isWin ? '#FFB800' : col;
+          ctx.fillStyle = isWin ? 'rgba(245, 180, 48, 0.34)' : 'rgba(42, 25, 12, 0.92)';
+          ctx.strokeStyle = isWin ? '#ffd866' : col;
           ctx.lineWidth = isWin ? 2.5 : 1.5;
           ctx.beginPath();
           if (typeof ctx.roundRect === 'function') {
@@ -2762,7 +2762,7 @@
           ctx.stroke();
 
           const metaInfo = NODE_TYPE_META[node.type] || { icon: '✦' };
-          ctx.fillStyle = '#FFFFFF';
+          ctx.fillStyle = '#FFF8E7';
           ctx.font = '700 15px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(metaInfo.icon, sx + slotW / 2, SLOT_TOP + 24);
@@ -2772,7 +2772,7 @@
           const shortTitle = node.title.length > 7 ? node.title.slice(0, 7) + '…' : node.title;
           ctx.fillText(shortTitle, sx + slotW / 2, SLOT_TOP + 43);
 
-          ctx.fillStyle = '#CBD5F5';
+          ctx.fillStyle = '#e7cfa8';
           ctx.font = '600 10px "Noto Sans TC", sans-serif';
           const subLabel = node.monster ? `${ELEMENTS[node.monster.element].name} · HP ${node.monster.maxHp}` : NODE_TYPE_META[node.type].short;
           ctx.fillText(subLabel, sx + slotW / 2, SLOT_TOP + 58);
@@ -2783,9 +2783,9 @@
         for (let i = 1; i < choices.length; i++) {
           const divX = 12 + i * slotW;
           ctx.save();
-          ctx.fillStyle = '#94A3B8';
-          ctx.shadowColor = '#00F0FF';
-          ctx.shadowBlur = 8;
+          ctx.fillStyle = '#d4a24e';
+          ctx.shadowColor = '#f5c452';
+          ctx.shadowBlur = 7;
           ctx.beginPath();
           ctx.arc(divX, SLOT_TOP, 6.5, 0, Math.PI * 2);
           ctx.fill();
@@ -2799,11 +2799,11 @@
         const activeCoin = p.kind === 'coin' && !p.triggered;
         const activeHeal = p.kind === 'heal' && !p.triggered;
         const activeArmor = p.kind === 'armor' && !p.triggered;
-        const fill = activeCoin ? '#FFB800' : (activeHeal ? '#00FF9D' : (activeArmor ? '#B026FF' : (p.hitFlash > 0.1 ? '#FFF3B0' : '#00F0FF')));
+        const fill = activeCoin ? '#FFB800' : (activeHeal ? '#4ade80' : (activeArmor ? '#c084fc' : (p.hitFlash > 0.1 ? '#FFF8D6' : '#e5c17b')));
         ctx.save();
         ctx.fillStyle = fill;
         ctx.shadowColor = fill;
-        ctx.shadowBlur = (activeCoin || activeHeal || activeArmor) ? 14 : (6 + p.hitFlash * 10);
+        ctx.shadowBlur = (activeCoin || activeHeal || activeArmor) ? 14 : (5 + p.hitFlash * 10);
         ctx.beginPath();
         ctx.arc(p.x, p.y, PEG_R + p.hitFlash * 2.5, 0, Math.PI * 2);
         ctx.fill();
@@ -3461,6 +3461,11 @@
     }
     ov.classList.add('open');
     ov.setAttribute('aria-hidden', 'false');
+    const startBtn = document.getElementById('btnBattleIntroStart');
+    if (startBtn) {
+      startBtn.disabled = false;
+      try { startBtn.focus({ preventScroll: true }); } catch (_) {}
+    }
     sfx.playUtility();
   }
 
@@ -3656,14 +3661,14 @@
         if (btn) {
           btn.classList.remove('rolling', 'rolling-bounce');
           btn.dataset.element = die.element;
-          btn.style.setProperty('--die-glow', DIE_GLOW_MAP[die.element] || '#ffd84d');
+          btn.style.setProperty('--die-burst', DIE_GLOW_MAP[die.element] || '#ffd84d');
           const img = btn.querySelector('.die-img');
           if (img) {
             const dieKey = VALID_DICE_ELS.has(die.element) ? die.element : 'wild';
             img.src = `assets/die-${dieKey}.png`;
           }
           void btn.offsetWidth;
-          btn.classList.add('die-landed', 'die-elem-lit');
+          btn.classList.add('die-landed');
         }
         playDieSettleClick(seqIdx);
 
@@ -3684,6 +3689,7 @@
       }
       if (state.view === 'battle') {
         renderHand();
+        syncLitDiceVisuals();
       }
     }, lastLandMs + waitMs(35));
     diceRollAnimTimers.push(tFinish);
@@ -7404,15 +7410,66 @@
     );
   }
 
+  function getLitDiceUidSet() {
+    const litUids = new Set();
+    if (!state.player || state.phase !== 'player' || !Array.isArray(state.playerDice) || !Array.isArray(state.playerHand)) {
+      return litUids;
+    }
+    const activeDice = state.playerDice.filter(d => !d.frozen && !d.rolling);
+    if (!activeDice.length) return litUids;
+    if (state.player.forceAllLitTurn) {
+      activeDice.forEach(d => litUids.add(String(d.uid)));
+      return litUids;
+    }
+    const counts = countDiceElements(state.playerDice);
+    for (let i = 0; i < 6; i++) {
+      const slot = state.playerHand[i];
+      if (!slot || slot.used || slot.silenced || slot.overloaded || slot.domainActive) continue;
+      const card = CARD_DB[slot.id];
+      if (!card || card.type === 'curse') continue;
+      const face = getCardFaceData(card, slot);
+      const effCond = getEffectiveCardCondition(face.condition, slot.enchantment);
+      const cond = effCond && effCond.condition;
+      if (!cond || !isConditionMet(state.playerDice, cond)) continue;
+      if (cond.type === 'needs' && cond.needs) {
+        const neededEls = new Set(Object.keys(cond.needs));
+        activeDice.forEach(d => {
+          if (neededEls.has(d.element) || d.element === 'wild') litUids.add(String(d.uid));
+        });
+      } else if (cond.type === 'pair' || cond.type === 'three' || cond.type === 'four' || cond.type === 'five' || cond.type === 'twopair' || cond.type === 'fullhouse') {
+        const minNeed = (cond.type === 'five') ? 4 : (cond.type === 'four') ? 3 : 2;
+        activeDice.forEach(d => {
+          if (d.element === 'wild' || (counts[d.element] || 0) >= Math.min(2, minNeed)) litUids.add(String(d.uid));
+        });
+      } else {
+        activeDice.forEach(d => litUids.add(String(d.uid)));
+      }
+    }
+    return litUids;
+  }
+
+  function syncLitDiceVisuals() {
+    const tray = document.getElementById('diceTray');
+    if (!tray) return;
+    const litUids = getLitDiceUidSet();
+    tray.querySelectorAll('.die-btn').forEach(btn => {
+      const uid = String(btn.dataset.dieUid || '');
+      const isLit = !btn.classList.contains('frozen') && !btn.classList.contains('rolling') && litUids.has(uid);
+      btn.classList.toggle('die-elem-lit', isLit);
+    });
+  }
+
   function renderDice() {
     const tray = document.getElementById('diceTray');
     tray.innerHTML = '';
     const activeCount = state.playerDice.filter(d => !d.frozen).length;
     document.getElementById('diceAvailBadge').textContent = `可用: ${activeCount}/${state.playerDice.length}`;
     const isTargetingWild = !!(state.targetingWildSource && state.phase === 'player');
+    const litUids = getLitDiceUidSet();
 
     state.playerDice.forEach((die, idx) => {
       const targetable = isTargetingWild && !die.frozen && die.element !== 'wild';
+      const isElemLit = !die.frozen && !die.rolling && litUids.has(String(die.uid));
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'die-btn'
@@ -7420,11 +7477,11 @@
         + (die.frozen ? ' frozen' : '')
         + (die.rolling ? ' rolling rolling-bounce' : '')
         + (die.justLanded ? ' die-landed' : '')
-        + (!die.locked && !die.frozen && !die.rolling ? ' die-elem-lit' : '')
+        + (isElemLit ? ' die-elem-lit' : '')
         + (targetable ? ' wild-targetable' : '');
       btn.dataset.element = die.element;
       btn.dataset.dieUid = die.uid;
-      btn.style.setProperty('--die-glow', DIE_GLOW_MAP[die.element] || '#ffd84d');
+      btn.style.setProperty('--die-burst', DIE_GLOW_MAP[die.element] || '#ffd84d');
       btn.style.setProperty('--die-idx', String(idx));
       btn.disabled = die.frozen || state.phase !== 'player' || (isTargetingWild && !targetable);
       const info = ELEMENTS[die.element];
@@ -7509,6 +7566,7 @@
       btn.addEventListener('click', () => playPlayerCard(slot.uid));
       grid.appendChild(btn);
     }
+    syncLitDiceVisuals();
   }
 
   function renderArenaProgressDots() {
@@ -7987,9 +8045,17 @@
     }
   });
 
-  // V11 Battle Interactions: Pre-Battle Intro Start, Tap Monster -> Inspect, Tap Cat -> Relics, Tap Status Icon -> Popover
+  // V11/V13 Battle Interactions: Pre-Battle Intro Start (button, backdrop, Enter/Space), Tap Monster -> Inspect, Tap Cat -> Relics, Tap Status Icon -> Popover
   const introStartBtn = document.getElementById('btnBattleIntroStart');
   if (introStartBtn) introStartBtn.addEventListener('click', dismissBattleIntroAndStart);
+  const introBackdrop = document.querySelector('#battleIntroOverlay .battle-intro-backdrop');
+  if (introBackdrop) introBackdrop.addEventListener('click', dismissBattleIntroAndStart);
+  document.addEventListener('keydown', (ev) => {
+    if (pendingBattleIntroStart && (ev.key === 'Enter' || ev.key === ' ')) {
+      ev.preventDefault();
+      dismissBattleIntroAndStart();
+    }
+  });
 
   ['enemyCard', 'enemyHudInspect'].forEach(id => {
     const el = document.getElementById(id);

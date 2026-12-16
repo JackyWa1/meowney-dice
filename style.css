@@ -5894,29 +5894,50 @@ body.in-select .app-shell {
   font-size: 1rem !important;
 }
 
-/* C. Asset #3: Full-Bleed Atmospheric Sanctuary Doors (bg-sanctuary-doors.jpg) */
+/* C. Asset #3: Warm Sanctuary Doors Backdrop + Restored Pre-v12 Large Grounded Doors/Cat Proportions + Warm-Wood Plinko */
 #viewDoors .map-plinko-panel {
   position: relative;
   background:
-    linear-gradient(180deg, rgba(16, 10, 6, 0.62) 0%, rgba(18, 11, 6, 0.14) 26%, rgba(14, 9, 5, 0.36) 100%),
-    url('assets/bg-sanctuary-doors.jpg') center 48% / cover no-repeat !important;
+    linear-gradient(180deg, rgba(16, 10, 6, 0.56) 0%, rgba(18, 11, 6, 0.28) 45%, rgba(14, 9, 5, 0.62) 100%),
+    url('assets/bg-sanctuary-doors.jpg') center 45% / cover no-repeat !important;
   border: 2px solid #b88435 !important;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), inset 0 0 36px rgba(14, 8, 4, 0.45) !important;
-  padding: 12px 10px 14px !important;
-  gap: 8px !important;
+  padding: 8px 8px 10px !important;
+  gap: 6px !important;
 }
 #viewDoors .select-header {
-  background: linear-gradient(180deg, rgba(36, 22, 11, 0.86), rgba(22, 13, 6, 0.92));
+  background: linear-gradient(180deg, rgba(38, 23, 12, 0.9), rgba(22, 13, 6, 0.95));
   border: 1.5px solid rgba(196, 144, 62, 0.65);
-  border-radius: 12px;
-  padding: 8px 10px;
-  gap: 6px;
+  border-radius: 10px;
+  padding: 5px 8px !important;
+  gap: 4px !important;
+}
+#viewDoors .enc-title {
+  font-size: clamp(0.88rem, 3.2vw, 1.06rem) !important;
+  line-height: 1.2 !important;
+}
+#viewDoors .enc-sub {
+  display: none !important;
+}
+#viewDoors .doors-top-btns {
+  gap: 4px !important;
+}
+#viewDoors .doors-top-btns .btn-chip {
+  padding: 3px 8px !important;
+  font-size: 0.7rem !important;
+  min-height: 27px !important;
+}
+#viewDoors .plinko-mode-btn,
+#viewDoors .plinko-mode-btn.direct-mode {
+  background: linear-gradient(180deg, #5c3a1a, #331e0b) !important;
+  border-color: #d49e46 !important;
+  color: #fde68a !important;
 }
 #viewDoors .floor-track {
-  background: linear-gradient(180deg, rgba(30, 18, 9, 0.86), rgba(18, 10, 5, 0.92)) !important;
+  background: linear-gradient(180deg, rgba(32, 19, 10, 0.9), rgba(18, 10, 5, 0.95)) !important;
   border: 1.5px solid rgba(196, 144, 62, 0.6) !important;
-  border-radius: 12px !important;
-  padding: 7px 10px !important;
+  border-radius: 10px !important;
+  padding: 5px 8px !important;
 }
 #viewDoors .track-step {
   background: radial-gradient(circle, #3c2614, #1c1008) !important;
@@ -5926,38 +5947,91 @@ body.in-select .app-shell {
   border-color: #ffd84d !important;
   box-shadow: 0 0 10px rgba(255, 212, 74, 0.85) !important;
 }
+#viewDoors .track-legend {
+  color: #d6c2a3 !important;
+  font-size: 0.64rem !important;
+}
 #viewDoors .map-nav-hint {
   display: none !important;
 }
+/* Restore exact pre-v12 Sanctuary Stage proportions (large doors & hero grounded on stone platform, filling width) */
 #viewDoors .room-scene {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  min-height: clamp(320px, 50dvh, 450px) !important;
   padding: 0 !important;
 }
 #viewDoors .sanctuary-stage-wrap {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  min-height: clamp(310px, 48dvh, 435px) !important;
+  width: 100% !important;
+  border-radius: 14px !important;
+  border: 2px solid #c48f3d !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72), inset 0 0 22px rgba(18, 10, 4, 0.38) !important;
+  overflow: hidden !important;
+  background: #1d130b !important;
 }
 #viewDoors .sanctuary-stage-img {
-  opacity: 0 !important;
+  opacity: 1 !important;
   pointer-events: none !important;
-}
-#viewDoors .room-doors {
-  top: 12% !important;
-  bottom: 24% !important;
-}
-#viewDoors .room-hero {
-  bottom: 7% !important;
+  filter: sepia(0.1) contrast(1.03) brightness(0.96);
 }
 #viewDoors .map-node-preview {
-  background: linear-gradient(180deg, rgba(32, 19, 10, 0.88), rgba(18, 11, 6, 0.94)) !important;
+  background: linear-gradient(180deg, rgba(34, 20, 10, 0.9), rgba(18, 11, 6, 0.95)) !important;
   border: 1.5px solid rgba(196, 144, 62, 0.6) !important;
+  border-radius: 10px !important;
+  padding: 6px 10px !important;
+  font-size: 0.72rem !important;
+}
+
+/* Warm Carved-Oak & Aged-Parchment Plinko Pegboard Panel (Eliminate Cold Blue Webgame Style) */
+#viewDoors .plinko-card {
+  background:
+    linear-gradient(180deg, rgba(46, 28, 15, 0.96) 0%, rgba(24, 14, 8, 0.98) 100%) !important;
+  border: 16px solid transparent !important;
+  border-image-source: url('assets/ui-panel-wood-frame.png') !important;
+  border-image-slice: 112 102 !important;
+  border-image-width: 18px 16px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 10px !important;
+  padding: 10px 10px 12px !important;
+  gap: 8px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78) !important;
+}
+#viewDoors .plinko-title {
+  color: #fde6a4 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+#viewDoors .plinko-ball-bar {
+  background: linear-gradient(180deg, rgba(24, 14, 7, 0.9), rgba(14, 8, 4, 0.96)) !important;
+  border: 1.2px solid rgba(196, 144, 62, 0.55) !important;
+  border-radius: 10px !important;
+}
+#viewDoors .ball-chip-btn {
+  background: linear-gradient(180deg, #4b2f18, #2a180b) !important;
+  border: 1.2px solid rgba(196, 144, 62, 0.52) !important;
+  color: #f4e2c2 !important;
+}
+#viewDoors .ball-chip-btn.active {
+  background: linear-gradient(180deg, #9c6822, #5e390c) !important;
+  border-color: #ffe082 !important;
+  color: #fffdf5 !important;
+  box-shadow: 0 0 10px rgba(255, 200, 72, 0.45) !important;
+}
+#viewDoors .plinko-sub {
+  color: #e6d5b8 !important;
+  font-size: 0.72rem !important;
+  min-height: 0 !important;
+}
+#viewDoors .plinko-canvas-wrap {
+  border: 2px solid #b88435 !important;
   border-radius: 12px !important;
-  padding: 8px 12px !important;
+  background: radial-gradient(circle at 50% 18%, rgba(56, 35, 18, 0.94), rgba(18, 10, 5, 0.99)) !important;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.8), 0 4px 14px rgba(0, 0, 0, 0.55) !important;
+}
+#viewDoors .plinko-overlay {
+  background: rgba(18, 11, 6, 0.86) !important;
+}
+#viewDoors .plinko-legend {
+  color: #e2cfa8 !important;
 }
 
 /* D. Asset #5: Cat Cafe Constellation Talent Tree (bg-talent-tree.jpg) */
@@ -6199,9 +6273,313 @@ body.in-select .app-shell {
   }
 }
 
+/* ============================================================================
+   V13 POLISH FIXES:
+   1. Battle top-left toast full display (fix flex-center left-clip on 466/669)
+   2. Tavern class card starter-deck centered clear of cat-paw corner bracket
+   3. High-contrast crisp card names on unlit battle cards
+   4. Prominent pinned Start Battle CTA button on Pre-Battle Monster Intro
+   ============================================================================ */
 
+/* Fix 1: Battle Top-Left Toast — Block layout, left-aligned, clean wrap, ZERO left-clip */
+body.in-battle .battle-banner {
+  display: block !important;
+  left: 10px !important;
+  right: auto !important;
+  top: 42px !important;
+  transform: translateY(-6px) !important;
+  width: auto !important;
+  max-width: min(50%, 248px) !important;
+  min-height: 0 !important;
+  padding: 5px 10px !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: break-word;
+  font-size: 0.66rem !important;
+  line-height: 1.32 !important;
+}
+body.in-battle .battle-banner.visible {
+  opacity: 0.94 !important;
+  transform: translateY(0) !important;
+}
+@media (min-width: 450px) {
+  body.in-battle .battle-banner {
+    max-width: min(48%, 272px) !important;
+    font-size: 0.68rem !important;
+  }
+}
+@media (min-width: 560px) {
+  body.in-battle .battle-banner {
+    max-width: min(46%, 320px) !important;
+    font-size: 0.72rem !important;
+  }
+}
 
+/* Fix 2: Tavern Hero Contract Card — Keep passive below wooden crossbar & center "起手 4 白卡" clear of cat-paw brackets */
+#viewSelect .class-parchment-panel {
+  padding: 25px 40px 26px !important;
+  gap: 3px !important;
+}
+#viewSelect .class-deck-wrap {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100%;
+  padding: 0 12px !important;
+  gap: 3px !important;
+}
+#viewSelect .class-deck-label {
+  display: inline-block;
+  text-align: center;
+  font-size: 0.58rem !important;
+  font-weight: 900;
+  color: #4a280a !important;
+  background: rgba(245, 229, 194, 0.94);
+  border: 1px solid rgba(154, 108, 52, 0.35);
+  border-radius: 999px;
+  padding: 0 7px;
+  line-height: 1.3;
+}
+#viewSelect .class-deck-preview {
+  justify-content: center !important;
+  gap: 3px !important;
+}
+@media (max-width: 385px) {
+  #viewSelect .class-parchment-panel {
+    padding: 27px 36px 24px !important;
+  }
+  #viewSelect .class-deck-wrap {
+    padding: 0 10px !important;
+  }
+}
+/* Warm brass normal peg dot in Plinko legend */
+#viewDoors .plinko-legend .leg-dot.peg-norm,
+#viewDoors .plinko-legend .dot-normal,
+#viewDoors .plinko-dot.normal {
+  background: #e5c17b !important;
+  box-shadow: 0 0 6px rgba(229, 193, 123, 0.75) !important;
+}
 
+/* Fix 3: Unlit Battle Cards — Keep clear contrast vs glowing playable cards, sharpen card title legibility */
+#handGrid .skill-card:not(.playable):not(.used) {
+  opacity: 0.92 !important;
+  filter: brightness(0.8) saturate(0.56) !important;
+}
+#handGrid .skill-card:not(.playable):not(.used) .card-top-bar {
+  filter: brightness(1.18) contrast(1.1);
+}
+#handGrid .skill-card:not(.playable):not(.used) .card-name,
+#handGrid .skill-card:not(.playable):not(.used) .card-name.is-upgraded {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.35px;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.98),
+    0 0 4px rgba(0, 0, 0, 0.92),
+    1px 0 1px rgba(0, 0, 0, 0.85),
+    -1px 0 1px rgba(0, 0, 0, 0.85) !important;
+}
 
+/* Fix 4: Pre-Battle Monster Intro — Larger, brighter, ALWAYS pinned visible Start Battle CTA */
+.battle-intro-card {
+  max-height: calc(100dvh - 22px) !important;
+  overflow: hidden !important;
+}
+.battle-intro-briefing {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.battle-intro-start-btn {
+  flex-shrink: 0 !important;
+  width: min(100%, 296px) !important;
+  min-height: 54px !important;
+  margin-top: 4px !important;
+  padding: 10px 30px !important;
+  border-radius: 14px !important;
+  border: 2.5px solid #ffeb99 !important;
+  background: linear-gradient(180deg, #f3ba44 0%, #c87b14 55%, #8f4e05 100%) !important;
+  color: #ffffff !important;
+  font-size: 1.16rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 3px !important;
+  text-shadow: 0 2px 4px rgba(24, 10, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.55) !important;
+  box-shadow:
+    0 0 24px rgba(255, 206, 68, 0.62),
+    0 6px 18px rgba(0, 0, 0, 0.78),
+    inset 0 2px 0 rgba(255, 250, 224, 0.82) !important;
+  animation: introCtaPulse 2s ease-in-out infinite;
+}
+@keyframes introCtaPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 22px rgba(255, 206, 68, 0.56),
+      0 6px 18px rgba(0, 0, 0, 0.78),
+      inset 0 2px 0 rgba(255, 250, 224, 0.82);
+  }
+  50% {
+    box-shadow:
+      0 0 34px rgba(255, 218, 92, 0.9),
+      0 6px 20px rgba(0, 0, 0, 0.82),
+      inset 0 2px 0 rgba(255, 252, 232, 0.94);
+  }
+}
+@media (max-height: 700px) {
+  .battle-intro-stage {
+    width: 112px !important;
+    height: 102px !important;
+  }
+  .battle-intro-start-btn {
+    min-height: 48px !important;
+    font-size: 1.06rem !important;
+  }
+}
 
+/* Fix 6: Restore Pre-v11 Dice Look, Element Icons & Size Proportions (Keep Warm-Wood Trough & v11 Roll Animations) */
+body.in-battle .battle-zone-dice {
+  background: linear-gradient(180deg, #3c2211 0%, #241307 100%) !important;
+  border-bottom: 1.5px solid #140903 !important;
+  padding: 4px 8px 6px !important;
+}
+body.in-battle .dice-tray {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(6px, 2vw, 12px) !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  background: url('assets/ui-dice-trough.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 6px 14px 7px !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+body.in-battle .die-btn {
+  position: relative;
+  width: clamp(38px, 6.2dvh, 50px) !important;
+  height: clamp(38px, 6.2dvh, 50px) !important;
+  padding: 2px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 9px !important;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 7px 0 rgba(5, 7, 14, 0.95),
+    0 0 16px var(--die-glow),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 0 14px var(--die-glow) !important;
+  overflow: visible !important;
+  transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.16s ease;
+}
+body.in-battle .die-btn[data-element="wild"] {
+  background: linear-gradient(135deg, rgba(255, 77, 0, 0.34), rgba(255, 184, 0, 0.3), rgba(0, 255, 157, 0.3), rgba(0, 240, 255, 0.34), rgba(176, 38, 255, 0.38)) !important;
+  background-size: 220% 220% !important;
+}
+body.in-battle .die-btn:hover:not(:disabled):not(.locked) {
+  transform: translateY(-2px);
+}
+body.in-battle .die-btn .die-svg,
+body.in-battle .die-btn .die-img {
+  position: relative;
+  z-index: 2;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+  transition: filter 0.16s ease, transform 0.14s ease;
+}
 
+/* Remove v11 square ring frame by default; only fire soft radial burst on landing */
+body.in-battle .die-glow-ring {
+  inset: -4px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  opacity: 0 !important;
+}
+
+/* Relevant element dice matching playable cards glow brightly without altering v9 die appearance */
+body.in-battle .die-btn.die-elem-lit:not(.locked):not(.frozen) {
+  box-shadow:
+    0 7px 0 rgba(5, 7, 14, 0.95),
+    0 0 22px var(--die-burst, var(--die-glow)),
+    0 0 10px var(--die-burst, var(--die-glow)),
+    inset 0 1px 2px rgba(255, 255, 255, 0.44),
+    inset 0 0 16px var(--die-glow) !important;
+}
+body.in-battle .die-btn.die-elem-lit:not(.locked):not(.frozen) .die-img {
+  filter: drop-shadow(0 0 7px var(--die-burst, var(--die-glow))) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)) brightness(1.08);
+}
+
+/* Locked dice: restore v9 golden chain lock look & stay 100% motionless on reroll */
+body.in-battle .die-btn.locked {
+  background: transparent !important;
+  border: none !important;
+  transform: translateY(-5px) !important;
+  box-shadow:
+    0 10px 0 #05070E,
+    0 0 0 2.5px #FFB800,
+    0 0 24px rgba(255, 184, 0, 0.78),
+    inset 0 0 16px rgba(255, 184, 0, 0.35) !important;
+  animation: none !important;
+}
+body.in-battle .die-btn.locked.die-elem-lit {
+  box-shadow:
+    0 10px 0 #05070E,
+    0 0 0 2.5px #FFB800,
+    0 0 26px var(--die-burst, rgba(255, 184, 0, 0.85)),
+    inset 0 0 16px rgba(255, 184, 0, 0.42) !important;
+}
+body.in-battle .die-btn.locked .die-svg,
+body.in-battle .die-btn.locked .die-img {
+  filter: saturate(0.75) brightness(0.92) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)) !important;
+  opacity: 1 !important;
+  animation: none !important;
+}
+body.in-battle .die-lock-overlay {
+  inset: -4px !important;
+  width: calc(100% + 8px) !important;
+  height: calc(100% + 8px) !important;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+}
+
+/* Keep v11 rolling bounce & sequential stop landing burst cleanly on restored v9 dice */
+body.in-battle .die-btn.rolling-bounce {
+  z-index: 6;
+  animation: dieTroughBounce 0.24s ease-in-out infinite alternate !important;
+  animation-delay: calc(var(--die-idx, 0) * -0.055s) !important;
+}
+body.in-battle .die-btn.rolling-bounce .die-img {
+  animation: dieTumbleSpin 0.22s linear infinite !important;
+}
+body.in-battle .die-btn.die-landed {
+  z-index: 5;
+  animation: dieTroughLand 0.34s cubic-bezier(0.22, 1.25, 0.36, 1) forwards !important;
+}
+body.in-battle .die-btn.die-landed .die-glow-ring {
+  opacity: 1 !important;
+  animation: dieElemBurstV13 0.44s ease-out forwards !important;
+}
+body.in-battle .die-btn.die-landed .die-img {
+  filter: drop-shadow(0 0 10px var(--die-burst, #ffd84d)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)) brightness(1.22) !important;
+}
+@keyframes dieElemBurstV13 {
+  0%   { opacity: 0.95; transform: scale(0.92); box-shadow: 0 0 22px var(--die-burst, #ffd84d), inset 0 0 12px var(--die-burst, #ffd84d); }
+  55%  { opacity: 0.85; transform: scale(1.1); box-shadow: 0 0 28px var(--die-burst, #ffd84d), inset 0 0 8px var(--die-burst, #ffd84d); }
+  100% { opacity: 0; transform: scale(1.16); box-shadow: 0 0 6px var(--die-burst, #ffd84d); }
+}
+
+@media (max-height: 700px) {
+  body.in-battle .die-btn {
+    width: clamp(34px, 5.2dvh, 42px) !important;
+    height: clamp(34px, 5.2dvh, 42px) !important;
+  }
+}
